@@ -254,10 +254,11 @@ const PAGES2=[
   'Y mientras pienso en eso… intento enchufar este arbolito 🎄',
   '¿Me <b>ayudas</b>? Presiona el botón 👇',
   '¡Lo logramos! Gracias, bonita 🎄✨',
-  'Mira quién vino a ver el arbolito 🐈‍⬛',
-  'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛',
-  'Me gusta que seas parte <b>esencial</b> de mis días, y poder compartir juntos momentos lindos ✨'
+  'Mira quién vino a ver el arbolito 🐈‍⬛'
 ];
+/* los textos de "gracias por compartir…" pasan a la escena de los recuerdos (con las ilustraciones de los dos juntos):
+   'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛'
+   'Me gusta que seas parte <b>esencial</b> de mis días, y poder compartir juntos momentos lindos ✨' */
 let SOUND_PAGE=2,LAST=PAGES.length-1,scene=1,helped=false,catIn=false;
 const blocked=()=>scene===1?(page===SOUND_PAGE&&!soundOn):((page===2&&!helped)||(page===3&&!catIn));
 function setPages(arr){PAGES=arr;LAST=arr.length-1;dotsEl.innerHTML='';arr.forEach(()=>dotsEl.appendChild(document.createElement('i')));page=-1;typed=false}
