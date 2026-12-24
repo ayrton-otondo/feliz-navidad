@@ -146,7 +146,12 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       <i class="bulb" style="left:3%;top:33%"></i><i class="bulb" style="left:8%;top:38%;animation-delay:-.5s"></i><i class="bulb" style="left:2%;top:42%;animation-delay:-1.1s"></i><i class="bulb" style="left:10%;top:44%;animation-delay:-.8s"></i><i class="bulb" style="left:5%;top:47%;animation-delay:-1.4s"></i>
       <i class="bulb" style="left:24%;top:12.5%;animation-delay:-.3s"></i><i class="bulb" style="left:40%;top:14%;animation-delay:-.9s"></i><i class="bulb" style="left:56%;top:12.5%;animation-delay:-1.2s"></i><i class="bulb" style="left:72%;top:11%;animation-delay:-.6s"></i><i class="bulb" style="left:88%;top:11%;animation-delay:-1.5s"></i>
     </div></div>
-    <div class="mi"><img src="recuerdos/auto.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🚗</b>Aquí va la ilustración del auto</div></div>
+    <div class="mi"><div class="stage" id="st2" style="aspect-ratio:896/1512;margin-left:calc(100dvh*-.2963)">
+      <div class="aP" id="aP2"></div>
+      <i class="bulb" style="left:26%;top:7%;animation-delay:-0.3s;animation-duration:2.6s"></i><i class="bulb" style="left:85%;top:5%;animation-delay:-1.1s;animation-duration:2.6s"></i><i class="bulb" style="left:68%;top:13%;animation-delay:-0.6s;animation-duration:2.6s"></i><i class="bulb" style="left:20%;top:19%;animation-delay:-1.8s;animation-duration:2.6s"></i><i class="bulb" style="left:48%;top:3%;animation-delay:-0.9s;animation-duration:2.6s"></i><i class="bulb" style="left:90%;top:21%;animation-delay:-1.4s;animation-duration:2.6s"></i>
+      <i class="bulb" style="left:14%;top:36%;animation-delay:-0.2s"></i><i class="bulb" style="left:26%;top:39%;animation-delay:-0.9s"></i><i class="bulb" style="left:38%;top:35%;animation-delay:-0.5s"></i><i class="bulb" style="left:52%;top:40%;animation-delay:-1.3s"></i><i class="bulb" style="left:63%;top:36%;animation-delay:-0.7s"></i><i class="bulb" style="left:74%;top:38%;animation-delay:-1.1s"></i><i class="bulb" style="left:85%;top:35%;animation-delay:-0.4s"></i><i class="bulb" style="left:30%;top:43%;animation-delay:-1.5s"></i><i class="bulb" style="left:58%;top:43%;animation-delay:-0.3s"></i>
+      <i class="bulb" style="left:4%;top:71.5%;animation-delay:-0.1s"></i><i class="bulb" style="left:17%;top:73%;animation-delay:-0.8s"></i><i class="bulb" style="left:30%;top:74%;animation-delay:-0.4s"></i><i class="bulb" style="left:44%;top:73.5%;animation-delay:-1.2s"></i><i class="bulb" style="left:57%;top:72.5%;animation-delay:-0.6s"></i><i class="bulb" style="left:70%;top:71%;animation-delay:-1.4s"></i>
+    </div></div>
   </div>
   <div id="room"><div id="rlayer">
     <img class="bg" id="bgoff" alt=""><img class="bg" id="bgon" alt=""><div id="treeglow"></div>
@@ -378,7 +383,8 @@ $('#go2').addEventListener('pointerdown',()=>startMem());
 $('#go3').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Ahora viene <b>tu regalo</b> 🎁<br><small>(lo construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
 let memT0=0;const MEMS={};
 const MSETS=[{el:'#aP0',pre:'s',seq:[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,1.5]]},
-             {el:'#aP1',pre:'p',seq:[[0,1.8],[1,1.6],[2,1.5],[3,1.9],[4,1.5],[5,2.0]]}];
+             {el:'#aP1',pre:'p',seq:[[0,1.8],[1,1.6],[2,1.5],[3,1.9],[4,1.5],[5,2.0]]},
+             {el:'#aP2',pre:'a',seq:[[0,1.8],[1,1.5],[2,1.7],[3,1.9],[4,2.0],[5,2.0]]}];
 function buildActors(){if(MEMS.built)return;MEMS.built=true;
   for(const m of MSETS){m.f=[];for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/${m.pre}_${i}.jpg`;$(m.el).appendChild(im);m.f[i]=im}m.f[0].classList.add('on');m.last=0}}
 function seqAt(seq,t){const tot=seq.reduce((a,b)=>a+b[1],0);t=((t%tot)+tot)%tot;for(const [f,d] of seq){if(t<d)return f;t-=d}return 0}
