@@ -101,7 +101,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .stage .fg img{position:absolute;inset:0;width:100%;height:100%}
 .pf{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease-in-out}
 .pf.on{opacity:1}
-#aP{position:absolute;inset:0}
+.aP{position:absolute;inset:0}
+.tvglow{position:absolute;left:62%;top:30%;width:70%;height:60%;border-radius:50%;background:radial-gradient(#6f8cff88,#6f8cff00 65%);mix-blend-mode:screen;pointer-events:none;animation:tvf 2.6s infinite}
+@keyframes tvf{0%,100%{opacity:.55}12%{opacity:.9}20%{opacity:.4}35%{opacity:.75}52%{opacity:.5}60%{opacity:1}75%{opacity:.6}}
 .actor img{position:absolute;inset:0;width:100%;height:100%;display:none}
 .actor img.on{display:block}
 .glow{position:absolute;border-radius:50%;background:radial-gradient(#ffcf7a99,#ffcf7a00 68%);mix-blend-mode:screen;animation:flick 3.2s infinite alternate ease-in-out;pointer-events:none}
@@ -130,13 +132,20 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="hill b"></div><div class="hill"></div>
   <div id="mem">
     <div class="mi"><div class="stage" id="st0" style="aspect-ratio:896/1512;margin-left:calc(100dvh*-.2963)">
-      <div id="aP"></div>
+      <div class="aP" id="aP0"></div>
       <div class="glow" style="left:51%;top:26%;width:26%;aspect-ratio:1"></div>
       <div class="glow" style="left:78%;top:13%;width:34%;aspect-ratio:1;animation-delay:-1.4s"></div>
       <i class="bulb" style="left:80%;top:35.2%"></i><i class="bulb" style="left:84.5%;top:36.4%;animation-delay:-.4s"></i><i class="bulb" style="left:89%;top:36.6%;animation-delay:-1s"></i><i class="bulb" style="left:93.5%;top:35.8%;animation-delay:-.7s"></i><i class="bulb" style="left:97.5%;top:34.8%;animation-delay:-1.3s"></i>
       <i class="steam" style="left:66%;top:61%"></i><i class="steam" style="left:68%;top:61%;animation-delay:-1.4s"></i><i class="steam" style="left:65%;top:61%;animation-delay:-2.8s"></i>
     </div></div>
-    <div class="mi"><img src="recuerdos/pelicula.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🎬</b>Aquí va la ilustración de la película</div></div>
+    <div class="mi"><div class="stage" id="st1" style="aspect-ratio:896/1512;margin-left:calc(100dvh*-.2963)">
+      <div class="aP" id="aP1"></div>
+      <div class="tvglow"></div>
+      <div class="glow" style="left:-14%;top:30%;width:36%;aspect-ratio:1"></div>
+      <div class="glow" style="left:-12%;top:62%;width:30%;aspect-ratio:1;animation-delay:-1.6s"></div>
+      <i class="bulb" style="left:3%;top:33%"></i><i class="bulb" style="left:8%;top:38%;animation-delay:-.5s"></i><i class="bulb" style="left:2%;top:42%;animation-delay:-1.1s"></i><i class="bulb" style="left:10%;top:44%;animation-delay:-.8s"></i><i class="bulb" style="left:5%;top:47%;animation-delay:-1.4s"></i>
+      <i class="bulb" style="left:24%;top:12.5%;animation-delay:-.3s"></i><i class="bulb" style="left:40%;top:14%;animation-delay:-.9s"></i><i class="bulb" style="left:56%;top:12.5%;animation-delay:-1.2s"></i><i class="bulb" style="left:72%;top:11%;animation-delay:-.6s"></i><i class="bulb" style="left:88%;top:11%;animation-delay:-1.5s"></i>
+    </div></div>
     <div class="mi"><img src="recuerdos/auto.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🚗</b>Aquí va la ilustración del auto</div></div>
   </div>
   <div id="room"><div id="rlayer">
@@ -367,21 +376,20 @@ $('#go').addEventListener('pointerdown',()=>startRoom());
 $('#help').addEventListener('pointerdown',()=>helpPlug());
 $('#go2').addEventListener('pointerdown',()=>startMem());
 $('#go3').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Ahora viene <b>tu regalo</b> 🎁<br><small>(lo construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
-const MEMS={f:{}};let memT0=0;
-const PSEQ=[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,1.5]];
+let memT0=0;const MEMS={};
+const MSETS=[{el:'#aP0',pre:'s',seq:[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,1.5]]},
+             {el:'#aP1',pre:'p',seq:[[0,1.8],[1,1.6],[2,1.5],[3,1.9],[4,1.5],[5,2.0]]}];
 function buildActors(){if(MEMS.built)return;MEMS.built=true;
-  for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/s_${i}.jpg`;$('#aP').appendChild(im);MEMS.f[i]=im}MEMS.f[0].classList.add('on');lastP=0}
+  for(const m of MSETS){m.f=[];for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/${m.pre}_${i}.jpg`;$(m.el).appendChild(im);m.f[i]=im}m.f[0].classList.add('on');m.last=0}}
 function seqAt(seq,t){const tot=seq.reduce((a,b)=>a+b[1],0);t=((t%tot)+tot)%tot;for(const [f,d] of seq){if(t<d)return f;t-=d}return 0}
-let lastP=-1;
-function memFrame(){if(!MEMS.built||!$('#mem').classList.contains('show'))return;const t=T-memT0,f=seqAt(PSEQ,t);
-  if(f!==lastP){if(lastP>=0)MEMS.f[lastP].classList.remove('on');MEMS.f[f].classList.add('on');lastP=f}
-}
-function memShow(i){if(i===0)memT0=T;document.querySelectorAll('#mem .mi').forEach((m,k)=>{m.classList.toggle('on',k===i)})}
+function memFrame(){if(!MEMS.built||!$('#mem').classList.contains('show'))return;const m=MSETS[page];if(!m)return;
+  const f=seqAt(m.seq,T-memT0);if(f!==m.last){m.f[m.last].classList.remove('on');m.f[f].classList.add('on');m.last=f}}
+function memShow(i){memT0=T;document.querySelectorAll('#mem .mi').forEach((m,k)=>{m.classList.toggle('on',k===i)})}
 async function startMem(){
   if(scene===3||busy)return;scene=3;busy=true;clickSound(true);
   bubble.classList.remove('show');$('#go2').classList.remove('show');
   const f=$('#flash');f.style.transition='opacity .5s';f.style.opacity=1;await wait(550);
-  buildActors();$('#room').classList.remove('show');$('#mem').classList.add('show');snowOn=true;
+  buildActors();$('#room').classList.remove('show');$('#mem').classList.add('show');snowOn=false;
   setPages(PAGES3);f.style.opacity=0;busy=false;setTimeout(()=>goto(0),400)}
 
 /* ============ ESCENA 2: la sala, el árbol y el gato ============ */
@@ -480,7 +488,7 @@ else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app')
   else if(ph==='ask'){R.mode='try';R.x=RTRY;goto(2)}
   else if(ph==='plug'){helped=true;$('#bgon').style.transition='none';R.mode='plug';R.t0=10-kk;if(kk>1.1)R.lit=true,$('#bgon').style.opacity=1,$('#treeglow').classList.add('on')}
   else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.42;catIn=true;goto(+params.get('p')||4)}}
-else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=true;snowAmt=1;scene=3;buildActors();$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
+else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=false;scene=3;buildActors();$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
 else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
