@@ -99,7 +99,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .stage .bg{position:absolute;inset:0;width:100%;height:100%}
 .stage .fg{position:absolute;inset:0}
 .stage .fg img{position:absolute;inset:0;width:100%;height:100%}
-.actor{position:absolute;width:58%;aspect-ratio:1}
+.pf{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease-in-out}
+.pf.on{opacity:1}
+#aP{position:absolute;inset:0}
 .actor img{position:absolute;inset:0;width:100%;height:100%;display:none}
 .actor img.on{display:block}
 .glow{position:absolute;border-radius:50%;background:radial-gradient(#ffcf7a99,#ffcf7a00 68%);mix-blend-mode:screen;animation:flick 3.2s infinite alternate ease-in-out;pointer-events:none}
@@ -108,8 +110,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 @keyframes tw{0%{opacity:.15}100%{opacity:1}}
 .steam{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:#fff;filter:blur(7px);opacity:0;animation:rise 4.2s infinite ease-out;pointer-events:none}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.35}100%{opacity:0;transform:translate(10px,-110px) scale(1.7)}}
-@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(-1.5%)}}
-@keyframes kb2{from{transform:scale(1.14)}to{transform:scale(1.02) translateY(1%)}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translateY(-.8%)}}
+@keyframes kb2{from{transform:scale(1.07)}to{transform:scale(1) translateY(.5%)}}
 .mi .ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 20px "Baloo 2",sans-serif;color:#fff;text-align:center;padding:30%;background:linear-gradient(160deg,#2a3560,#4b2f4a)}
 .mi .ph b{font-size:72px}
 .mi.miss img{display:none}.mi.miss .ph{display:flex}
@@ -127,13 +129,12 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="moon"></div><div id="stars"></div>
   <div class="hill b"></div><div class="hill"></div>
   <div id="mem">
-    <div class="mi"><div class="stage" id="st0">
-      <img class="bg" src="recuerdos/sushi_bg.jpg" alt="">
-      <div class="actor" id="aP" style="left:-3.5%;top:28%;width:104%"></div>
-      <div class="glow" style="left:58%;top:22%;width:22%;aspect-ratio:1"></div>
-      <div class="glow" style="left:80%;top:5%;width:30%;aspect-ratio:1;animation-delay:-1.4s"></div>
-      <i class="bulb" style="left:80%;top:35.7%"></i><i class="bulb" style="left:84%;top:36.8%;animation-delay:-.4s"></i><i class="bulb" style="left:88%;top:37.2%;animation-delay:-1s"></i><i class="bulb" style="left:92%;top:36.6%;animation-delay:-.7s"></i><i class="bulb" style="left:96%;top:35.4%;animation-delay:-1.3s"></i>
-      <i class="steam" style="left:70%;top:64%"></i><i class="steam" style="left:72%;top:64%;animation-delay:-1.4s"></i><i class="steam" style="left:69%;top:64%;animation-delay:-2.8s"></i>
+    <div class="mi"><div class="stage" id="st0" style="aspect-ratio:896/1512;margin-left:calc(100dvh*-.2963)">
+      <div id="aP"></div>
+      <div class="glow" style="left:51%;top:26%;width:26%;aspect-ratio:1"></div>
+      <div class="glow" style="left:78%;top:13%;width:34%;aspect-ratio:1;animation-delay:-1.4s"></div>
+      <i class="bulb" style="left:80%;top:35.2%"></i><i class="bulb" style="left:84.5%;top:36.4%;animation-delay:-.4s"></i><i class="bulb" style="left:89%;top:36.6%;animation-delay:-1s"></i><i class="bulb" style="left:93.5%;top:35.8%;animation-delay:-.7s"></i><i class="bulb" style="left:97.5%;top:34.8%;animation-delay:-1.3s"></i>
+      <i class="steam" style="left:66%;top:61%"></i><i class="steam" style="left:68%;top:61%;animation-delay:-1.4s"></i><i class="steam" style="left:65%;top:61%;animation-delay:-2.8s"></i>
     </div></div>
     <div class="mi"><img src="recuerdos/pelicula.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🎬</b>Aquí va la ilustración de la película</div></div>
     <div class="mi"><img src="recuerdos/auto.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🚗</b>Aquí va la ilustración del auto</div></div>
@@ -369,12 +370,12 @@ $('#go3').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast
 const MEMS={f:{}};let memT0=0;
 const PSEQ=[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,1.5]];
 function buildActors(){if(MEMS.built)return;MEMS.built=true;
-  for(let i=0;i<6;i++){const im=new Image();im.src=`recuerdos/pair_${i}.png`;$('#aP').appendChild(im);MEMS.f[i]=im}}
+  for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/s_${i}.jpg`;$('#aP').appendChild(im);MEMS.f[i]=im}MEMS.f[0].classList.add('on');lastP=0}
 function seqAt(seq,t){const tot=seq.reduce((a,b)=>a+b[1],0);t=((t%tot)+tot)%tot;for(const [f,d] of seq){if(t<d)return f;t-=d}return 0}
 let lastP=-1;
 function memFrame(){if(!MEMS.built||!$('#mem').classList.contains('show'))return;const t=T-memT0,f=seqAt(PSEQ,t);
   if(f!==lastP){if(lastP>=0)MEMS.f[lastP].classList.remove('on');MEMS.f[f].classList.add('on');lastP=f}
-  $('#aP').style.transform=`scale(1,${1+Math.sin(t*2.2)*.004})`;$('#aP').style.transformOrigin='50% 93%'}
+}
 function memShow(i){if(i===0)memT0=T;document.querySelectorAll('#mem .mi').forEach((m,k)=>{m.classList.toggle('on',k===i)})}
 async function startMem(){
   if(scene===3||busy)return;scene=3;busy=true;clickSound(true);
