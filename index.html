@@ -122,7 +122,7 @@ function swoosh(t,dur,f0,f1,vol){const n=ac.sampleRate*dur,b=ac.createBuffer(1,n
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.8);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t)}
 let noiseBuf=null;
-function footstep(){if(!ac||ac.state!=='running'||muted)return;const t=ac.currentTime;
+function footstep(){return;if(!ac||ac.state!=='running'||muted)return;const t=ac.currentTime;
   S.foot=!S.foot;const f0=S.foot?250:215;                                       // pie izquierdo / derecho
   // golpe: barrido de tono de 250 a 90 Hz (se oye hasta en altavoces pequeños)
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
