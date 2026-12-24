@@ -323,7 +323,7 @@ $('#go2').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast
 
 /* ============ ESCENA 2: la sala, el árbol y el gato ============ */
 const R={mode:'off',t0:0,x:-.3,lit:false,cat:'off',ct0:0,cx:-.3};
-const RTRY=.45,RPLUG=.65,FEET=.707,CFEET=.80;       // posiciones como fracción de la capa de la sala
+const RTRY=.5,RPLUG=.65,FEET=.707,CFEET=.80;       // posiciones como fracción de la capa de la sala
 const rimgs={},cimgs={};let roomLoaded=false,rcur=null,ccur=null;
 function mkIn(parent,store,key,src){const im=new Image();im.src=src;parent.appendChild(im);store[key]=im}
 function loadRoom(){if(roomLoaded)return;roomLoaded=true;
@@ -359,8 +359,9 @@ function roomFrame(dt){
   const k=T-R.t0,br=Math.sin(T*2.4);let key='try_0',dy=0,sx=1,sy=1;
   switch(R.mode){
     case 'enter':{const dur=2.6,p=Math.min(1,k/dur);R.x=-.3+(RTRY+.3)*p;key=stepKey((RTRY+.3)*p);dy=-Math.abs(Math.sin((RTRY+.3)*p*$('#rlayer').clientWidth/(($('#rlayer').clientHeight*.41*450/720)*.62)*Math.PI*2))*4;
-      if(p>=1){R.mode='try';R.t0=T;if(!R.said){R.said=1;setTimeout(()=>goto(0),300)}}break}
-    case 'try':{const c=k%3.4;key=c<.45?'try_1':c<.9?'try_2':c<1.7?'try_3':c<2.9?'try_4':'try_2';if(c>=.9&&c<1.7)dy=Math.sin(k*30)*1.2;break}
+      if(p>=1){R.mode='talk';R.t0=T;if(!R.said){R.said=1;setTimeout(()=>goto(0),500)}}break}
+    case 'talk':key='ok_5';sy=1+br*.012;sx=1-br*.006;if(S.talking)dy=-Math.abs(Math.sin(T*10))*4;break;
+    case 'try':{const c=(k-.45)%3.4;if(k<.45){key='try_0';break}key=c<.45?'try_1':c<.9?'try_2':c<1.7?'try_3':c<2.9?'try_4':'try_2';if(c>=.9&&c<1.7)dy=Math.sin(k*30)*1.2;break}
     case 'ask':key='try_5';sy=1+br*.012;sx=1-br*.006;break;
     case 'plug':{
       if(k<1.1){const p=k/1.1,d=(RPLUG-RTRY)*p;R.x=RTRY+d;key=k<.95?stepKey(d):'ok_0';dy=-Math.abs(Math.sin(d*$('#rlayer').clientWidth/(($('#rlayer').clientHeight*.41*450/720)*.62)*Math.PI*2))*4}
@@ -384,8 +385,9 @@ function catFrame(){
   }
   cshow(ck);cw.style.left=(R.cx*100)+'%';cw.style.transform=`translate(-50%,${dy}px)`;cw.style.top=(CFEET*100-20.45)+'%'}
 function roomPageHook(){
-  if(page===2&&!helped&&R.mode==='try')R.mode='ask';
-  else if(page<2&&R.mode==='ask'){R.mode='try';R.t0=T}}
+  if(helped)return;
+  const want=page===0?'talk':page===1?'try':'ask';
+  if(['talk','try','ask'].includes(R.mode)&&R.mode!==want){R.mode=want;R.t0=T}}
 async function startRoom(){
   if(scene===2)return;scene=2;busy=true;clickSound(true);
   bubble.classList.remove('show');$('#go').classList.remove('show');loadRoom();
@@ -409,6 +411,7 @@ else if(STEP==='charge'){S.mode='charge';S.t0=0}
 else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app').classList.add('room');$('#room').classList.add('show');setPages(PAGES2);
   const ph=params.get('ph')||'try',kk=+params.get('k')||0;
   if(ph==='try'){R.mode='try';R.x=RTRY;R.t0=10-kk;goto(1)}
+  else if(ph==='talk'){R.mode='talk';R.x=RTRY;R.t0=10-kk;goto(0)}
   else if(ph==='enter'){R.mode='enter';R.x=-.3;R.t0=10-kk}
   else if(ph==='ask'){R.mode='try';R.x=RTRY;goto(2)}
   else if(ph==='plug'){helped=true;$('#bgon').style.transition='none';R.mode='plug';R.t0=10-kk;if(kk>1.1)R.lit=true,$('#bgon').style.opacity=1,$('#treeglow').classList.add('on')}
