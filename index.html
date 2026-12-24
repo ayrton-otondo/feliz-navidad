@@ -71,10 +71,39 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #start .btn{font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:8px 28px;box-shadow:0 6px 0 #2b2233}
 #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid #2b2233;border-radius:18px;padding:12px 18px;font-weight:800;color:#2b2233;text-align:center;opacity:0;pointer-events:none;transition:.3s;width:80%;z-index:8}
 #toast.show{opacity:1}
+
+/* escena 2: la sala */
+#room{position:absolute;inset:0;display:none;z-index:1;overflow:hidden;background:linear-gradient(#212f4a 50%,#37282c 50%)}
+#room.show{display:block}
+#rlayer{position:absolute;left:0;width:100%;aspect-ratio:9/16;top:50%;transform:translateY(-50%)}
+#rlayer .bg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+#bgon{opacity:0;transition:opacity .45s}
+#treeglow{position:absolute;left:-8%;top:22%;width:75%;height:52%;background:radial-gradient(ellipse at 45% 50%,#ffd98a66,#ffd98a00 68%);opacity:0;mix-blend-mode:screen;pointer-events:none;transition:opacity 1s}
+#treeglow.on{opacity:1;animation:glowp 2.4s infinite alternate ease-in-out}
+@keyframes glowp{to{opacity:.55}}
+#rwho{position:absolute;height:41%;aspect-ratio:820/720;top:30.85%;left:0;will-change:transform}
+#rbody{position:absolute;inset:0;transform-origin:50% 97%}
+#rbody img,#rcat img{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#rbody img.on,#rcat img.on{display:block}
+#rshadow{position:absolute;left:50%;bottom:2%;width:22%;height:3.4%;background:#0006;border-radius:50%;transform:translateX(-50%);filter:blur(3px)}
+#rcatw{position:absolute;height:21%;aspect-ratio:520/460;top:59.5%;left:0;will-change:transform;display:none}
+#rcat{position:absolute;inset:0}
+#help,#go2{position:absolute;left:50%;bottom:5%;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.5s;z-index:5;
+  font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:10px 26px;box-shadow:0 6px 0 #2b2233;cursor:pointer;white-space:nowrap}
+#help.show,#go2.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#help.show{animation:pulseh 1.4s infinite}
+@keyframes pulseh{50%{transform:translate(-50%,0) scale(1.07)}}
+#help:active,#go2:active{transform:translate(-50%,4px);box-shadow:0 2px 0 #2b2233}
+#app.room .moon,#app.room #stars,#app.room .hill,#app.room #stage{display:none}
 </style></head><body>
 <div id="app">
   <div class="moon"></div><div id="stars"></div>
   <div class="hill b"></div><div class="hill"></div>
+  <div id="room"><div id="rlayer">
+    <img class="bg" id="bgoff" alt=""><img class="bg" id="bgon" alt=""><div id="treeglow"></div>
+    <div id="rcatw"><div id="rcat"></div></div>
+    <div id="rwho"><div id="rshadow"></div><div id="rbody"></div></div>
+  </div></div>
   <button id="mute">🔊</button>
   <div id="start"><div class="tree">🎄</div><b>Para Valeria</b><div class="btn">Iniciar</div><small>🔊 Con el sonido encendido</small></div>
   <div id="bubble"><div id="row"><img id="port" src="personaje/head_plain.png" alt=""><p id="txt"></p></div>
@@ -91,6 +120,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <div id="toggle" role="switch" aria-checked="false" aria-label="Activar la magia"><div class="knob" id="knob">✨</div></div>
   </div>
   <button id="go">Empezar ▶</button>
+  <button id="help">🔌 Presiona para ayudar</button>
+  <button id="go2">Continuar ▶</button>
   <div id="toast"></div>
 </div>
 
@@ -153,13 +184,13 @@ function rs(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight
 const snow=[];for(let i=0;i<75;i++)snow.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.04+Math.random()*.08,s:Math.random()*6});
 function star(x,y,r,rot){cx.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rr=i%2?r*.28:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fill()}
 function center(){const r=$('#who').getBoundingClientRect(),a=$('#app').getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.52,w:r.width,h:r.height}}
-function burst(n){const c=center();for(let i=0;i<n;i++){const a=Math.random()*6.283,v=120+Math.random()*420;
+function burst(n,pos){const c=pos||center();for(let i=0;i<n;i++){const a=Math.random()*6.283,v=120+Math.random()*420;
   P.push({x:c.x,y:c.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.1+Math.random()*.8,age:0,r:4+Math.random()*9,c:COL[Math.random()*COL.length|0],g:380,rot:Math.random()*6,spin:(Math.random()-.5)*8,kind:Math.random()<.65?'star':'dot'})}}
 function spiral(k){const c=center();const a=k*9,rad=(1-Math.min(1,k/1.1))*150+20;
   for(let j=0;j<2;j++){const aa=a+j*3.14159;P.push({x:c.x+Math.cos(aa)*rad,y:c.y+Math.sin(aa)*rad*.8,vx:-Math.cos(aa)*40,vy:-Math.sin(aa)*30-30,life:.7,age:0,r:3+Math.random()*5,c:COL[Math.random()*3|0],g:0,rot:0,spin:4,kind:'star'})}}
 let snowAmt=0,snowOn=false;
 function drawFx(dt){
-  if(snowOn&&snowAmt<1)snowAmt=Math.min(1,snowAmt+dt*.5);
+  if(snowOn&&snowAmt<1)snowAmt=Math.min(1,snowAmt+dt*.5);else if(!snowOn&&snowAmt>0)snowAmt=Math.max(0,snowAmt-dt*2);
   cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
   cx.fillStyle='#fff';const W=cv.clientWidth,H=cv.clientHeight;
   snow.forEach(f=>{f.y+=f.v*dt*3;f.s+=dt;if(f.y>1){f.y=-.02;f.x=Math.random()}cx.globalAlpha=(.5+f.r/6)*snowAmt;cx.beginPath();cx.arc((f.x+Math.sin(f.s)*.02)*W,f.y*H,f.r,0,7);cx.fill()});
@@ -174,6 +205,7 @@ const S={mode:'walk',t0:0,hat:false,talking:false,sx:1,shake:0,glow:0,x:0};
 let T=0;const ease=k=>1-Math.pow(1-k,3);
 function startX(){return -($('#app').clientWidth/2+$('#who').clientWidth*.35)}
 function frame(dt){
+  if(scene===2){roomFrame(dt);portrait();return}
   const k=T-S.t0;let key='front_plain',dx=0,dy=0,sx=1,sy=1,rot=0;
   const br=Math.sin(T*2.4);
   switch(S.mode){
@@ -198,7 +230,9 @@ function frame(dt){
   $('#mover').style.transform=`translateX(${S.x+dx}px)`;
   body.style.transform=`translateY(${dy}px) scale(${sx},${sy}) rotate(${rot}deg)`;
   $('#shadow').style.opacity=S.mode==='jump'?.5:1;
-  // retrato
+  portrait();
+}
+function portrait(){
   const port=$('#port'),talking=S.talking;
   if(S.hat){const idx=talking?[0,1,3,4,2,1,3,0][md(Math.floor(T*12),8)]:(md(Math.floor(T*.9),7)===6?5:6);const s=HEAD_HAT[idx];if(!port.src.endsWith(s))port.src=s;port.classList.remove('talk')}
   else{port.classList.toggle('talk',talking)}
@@ -208,14 +242,25 @@ function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T
 
 /* ============ diálogo manual (una frase por página, con flechas) ============ */
 const bubble=$('#bubble'),txt=$('#txt'),prev=$('#prev'),next=$('#next'),dotsEl=$('#dots');
-const PAGES=[
+let PAGES=[
   '¡Hola, <b>bonita</b>! 👋',
   'Hoy tengo algo <b>especial</b> para ti… 🎁',
   'Pero antes, presiona el botón para ponerle <b>magia</b> a esto ✨',
   '¡Ya toy modo <b>navidad</b>! 🎅🧣🎄',
   '¿<b>Preparada</b>? 🎄'
 ];
-const SOUND_PAGE=2,LAST=PAGES.length-1;
+const PAGES2=[
+  'Estas fechas son un momento para detenernos a pensar un poquito en lo <b>esencial</b> que tenemos en nuestras vidas… 🤍',
+  'Y mientras pienso en eso… intento enchufar este arbolito 🎄',
+  '¿Me <b>ayudas</b>? Presiona el botón 👇',
+  '¡Lo logramos! Gracias, bonita 🎄✨',
+  'Mira quién vino a ver el arbolito 🐈‍⬛',
+  'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛',
+  'Me gusta que seas parte <b>esencial</b> de mis días, y poder compartir juntos momentos lindos ✨'
+];
+let SOUND_PAGE=2,LAST=PAGES.length-1,scene=1,helped=false,catIn=false;
+const blocked=()=>scene===1?(page===SOUND_PAGE&&!soundOn):((page===2&&!helped)||(page===3&&!catIn));
+function setPages(arr){PAGES=arr;LAST=arr.length-1;dotsEl.innerHTML='';arr.forEach(()=>dotsEl.appendChild(document.createElement('i')));page=-1;typed=false}
 PAGES.forEach(()=>dotsEl.appendChild(document.createElement('i')));
 let page=-1,typed=false,tok=0,cur=null,soundOn=false,busy=false,maxPage=0;
 function typeInto(html,my){return new Promise(res=>{
@@ -229,19 +274,22 @@ function typeInto(html,my){return new Promise(res=>{
   c.iv=setInterval(()=>{if(my!==tok){clearInterval(c.iv);return}c.i++;render();if(c.i>=plain.length)c.finish()},22);
   render()})}
 function updateNav(){
-  const canPrev=page>0&&!busy, canNext=typed&&!busy&&page<LAST&&!(page===SOUND_PAGE&&!soundOn);
+  const canPrev=page>0&&!busy, canNext=typed&&!busy&&page<LAST&&!blocked();
   prev.classList.toggle('hide',!canPrev);
   next.classList.toggle('hide',!canNext);next.classList.toggle('ready',canNext);
   [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===page));
-  $('#go').classList.toggle('show',typed&&!busy&&page===LAST);
-  $('#sw').classList.toggle('show',typed&&!busy&&page===SOUND_PAGE&&!soundOn);
+  $('#go').classList.toggle('show',scene===1&&typed&&!busy&&page===LAST);
+  $('#help').classList.toggle('show',scene===2&&typed&&!busy&&page===2&&!helped);
+  $('#go2').classList.toggle('show',scene===2&&typed&&!busy&&page===LAST);
+  $('#sw').classList.toggle('show',scene===1&&typed&&!busy&&page===SOUND_PAGE&&!soundOn);
 }
 async function goto(i){
   page=Math.max(0,Math.min(LAST,i));maxPage=Math.max(maxPage,page);typed=false;tok++;const my=tok;
+  if(scene===2)roomPageHook();
   bubble.classList.add('show');updateNav();
   await typeInto(PAGES[page],my);
   if(my!==tok)return;typed=true;updateNav()}
-function advance(){if(busy)return;if(!typed){cur&&cur.finish&&cur.finish();return}if(page<LAST&&!(page===SOUND_PAGE&&!soundOn))goto(page+1)}
+function advance(){if(busy)return;if(!typed){cur&&cur.finish&&cur.finish();return}if(page<LAST&&!blocked())goto(page+1)}
 function back(){if(busy||page<=0)return;goto(page-1)}
 next.addEventListener('pointerdown',e=>{e.stopPropagation();audioMaybe();advance()});
 prev.addEventListener('pointerdown',e=>{e.stopPropagation();audioMaybe();back()});
@@ -266,10 +314,85 @@ async function toggleSound(){
   setTimeout(()=>{burst(40)},450);setTimeout(startJingle,500);
   $('#sw').classList.remove('show');
   await wait(1500);
-  busy=false;goto(SOUND_PAGE+1)}
+  busy=false;goto(SOUND_PAGE+1);setTimeout(loadRoom,2500)}
 $('#toggle').addEventListener('pointerdown',toggleSound);
 $('#mute').addEventListener('pointerdown',()=>{audio();setMute(!muted)});
-$('#go').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Aquí empieza la <b>escena 1</b> 🎄<br><small>(la construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
+$('#go').addEventListener('pointerdown',()=>startRoom());
+$('#help').addEventListener('pointerdown',()=>helpPlug());
+$('#go2').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Aquí siguen <b>nuestros recuerdos</b> 🍣🎬🚗<br><small>(los construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
+
+/* ============ ESCENA 2: la sala, el árbol y el gato ============ */
+const R={mode:'off',t0:0,x:-.3,lit:false,cat:'off',ct0:0,cx:-.3};
+const RTRY=.45,RPLUG=.65,FEET=.707,CFEET=.80;       // posiciones como fracción de la capa de la sala
+const rimgs={},cimgs={};let roomLoaded=false,rcur=null,ccur=null;
+function mkIn(parent,store,key,src){const im=new Image();im.src=src;parent.appendChild(im);store[key]=im}
+function loadRoom(){if(roomLoaded)return;roomLoaded=true;
+  $('#bgoff').src='escena/room_off.jpg';$('#bgon').src='escena/room_on.jpg';
+  for(const n of ['try','ok'])for(let i=0;i<6;i++)mkIn($('#rbody'),rimgs,`${n}_${i}`,`personaje/${n}_${i}.png`);
+  for(const [n,k] of [['idle',6],['meow',4],['walk',8]])for(let i=0;i<k;i++)mkIn($('#rcat'),cimgs,`${n}_${i}`,`gato/${n}_${i}.png`)}
+function rshow(k){if(k===rcur)return;if(rcur)rimgs[rcur].classList.remove('on');rimgs[k].classList.add('on');rcur=k}
+function cshow(k){if(k===ccur)return;if(ccur)cimgs[ccur].classList.remove('on');cimgs[k].classList.add('on');ccur=k}
+function meowSound(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';f.type='bandpass';f.Q.value=3;
+  o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(840,t+.13);o.frequency.exponentialRampToValueAtTime(430,t+.46);
+  f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+.16);f.frequency.exponentialRampToValueAtTime(800,t+.46);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.52)}
+function lightsOn(){
+  const f=$('#flash');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
+  $('#bgon').style.opacity=1;$('#treeglow').classList.add('on');
+  const A=$('#app').getBoundingClientRect(),L=$('#rlayer').getBoundingClientRect();
+  burst(60,{x:L.left-A.left+L.width*.30,y:L.top-A.top+L.height*.40});
+  setTimeout(()=>burst(30,{x:L.left-A.left+L.width*.28,y:L.top-A.top+L.height*.34}),350);
+  if(ac&&!muted){const t=ac.currentTime;tone(70,t,.25,'sawtooth',.22);[523,659,784,988,1318].forEach((fq,i)=>bell(fq,t+.12+i*.09,1.1,.15))}
+  startJingle()}
+function placeRoom(){
+  const w=$('#rwho'),k=T-R.t0;
+  w.style.left=(R.x*100)+'%';w.style.transform=`translateX(-50%)`;
+  $('#rwho').style.top=(FEET*100-39.85)+'%';
+}
+function roomFrame(dt){
+  const k=T-R.t0,br=Math.sin(T*2.4);let key='try_0',dy=0,sx=1,sy=1;
+  switch(R.mode){
+    case 'enter':{const dur=2.2,p=Math.min(1,k/dur);R.x=-.3+(RTRY+.3)*p;key='try_0';dy=-Math.abs(Math.sin(k*7))*4;
+      if(p>=1){R.mode='try';R.t0=T;if(!R.said){R.said=1;setTimeout(()=>goto(0),300)}}break}
+    case 'try':{const c=k%3.4;key=c<.45?'try_1':c<.9?'try_2':c<1.7?'try_3':c<2.9?'try_4':'try_2';if(c>=.9&&c<1.7)dy=Math.sin(k*30)*1.2;break}
+    case 'ask':key='try_5';sy=1+br*.012;sx=1-br*.006;break;
+    case 'plug':{
+      if(k<1.1){R.x=RTRY+(RPLUG-RTRY)*(k/1.1);key='ok_0';dy=-Math.abs(Math.sin(k*9))*4}
+      else{R.x=RPLUG;
+        if(k<1.9){key='ok_1';if(!R.lit){R.lit=true;lightsOn()}}
+        else if(k<2.6)key='ok_2';else if(k<3.2)key='ok_3';else if(k<3.55)key='ok_4';else key='ok_5'}
+      break}
+    case 'happy':key='ok_5';sy=1+br*.012;sx=1-br*.006;break;
+  }
+  rshow(key);placeRoom();$('#rbody').style.transform=`translateY(${dy}px) scale(${sx},${sy})`;
+  catFrame()}
+function catFrame(){
+  const cw=$('#rcatw');if(R.cat==='off'){cw.style.display='none';return}
+  cw.style.display='block';const k=T-R.ct0;let ck='idle_0',dy=0;
+  switch(R.cat){
+    case 'walk':{const dur=3.2,p=Math.min(1,k/dur);R.cx=-.3+.72*p;ck='walk_'+md(Math.floor(k*11),8);dy=-Math.abs(Math.sin(k*11*Math.PI/4))*2;
+      if(p>=1){R.cat='meow';R.ct0=T;meowSound()}break}
+    case 'meow':{const seq=[0,1,2,3,2,1,0,1,3,0];ck='meow_'+seq[Math.min(seq.length-1,Math.floor(k/.13))];
+      if(k>1.4){R.cat='idle';R.ct0=T;if(!catIn){catIn=true;updateNav()}}break}
+    case 'idle':{const seq=[0,0,0,0,1,0,0,2,0,0,0,5,0,0,4];ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
+  }
+  cshow(ck);cw.style.left=(R.cx*100)+'%';cw.style.transform=`translate(-50%,${dy}px)`;cw.style.top=(CFEET*100-20.45)+'%'}
+function roomPageHook(){
+  if(page===2&&!helped&&R.mode==='try')R.mode='ask';
+  else if(page<2&&R.mode==='ask'){R.mode='try';R.t0=T}}
+async function startRoom(){
+  if(scene===2)return;scene=2;busy=true;clickSound(true);
+  bubble.classList.remove('show');$('#go').classList.remove('show');loadRoom();
+  const f=$('#flash');f.style.transition='opacity .5s';f.style.opacity=1;await wait(550);
+  $('#app').classList.add('room');$('#room').classList.add('show');snowOn=false;
+  setPages(PAGES2);R.mode='enter';R.t0=T;R.x=-.3;f.style.opacity=0;busy=false}
+async function helpPlug(){
+  if(helped||busy||scene!==2||page!==2||!typed)return;helped=true;busy=true;audio();clickSound(true);
+  bubble.classList.remove('show');updateNav();
+  R.mode='plug';R.t0=T;R.lit=false;
+  await wait(3700);R.mode='happy';busy=false;R.cat='walk';R.ct0=T;R.cx=-.3;goto(3)}
 
 for(let i=0;i<40;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*40+'%';s.style.animationDelay=Math.random()*2+'s';$('#stars').appendChild(s)}
 
@@ -279,11 +402,17 @@ else if(STEP==='sound'){S.mode='bare';S.started=1;S.x=0;setTimeout(()=>goto(2),2
 else if(STEP==='walk'){T=10;S.mode='walk';S.started=1;S.t0=10-(+params.get('k')||0)}
 else if(STEP==='turn'){T=10;S.mode='turn';S.started=1;S.t0=10-(+params.get('k')||0)}
 else if(STEP==='charge'){S.mode='charge';S.t0=0}
+else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app').classList.add('room');$('#room').classList.add('show');setPages(PAGES2);
+  const ph=params.get('ph')||'try',kk=+params.get('k')||0;
+  if(ph==='try'){R.mode='try';R.x=RTRY;R.t0=10-kk;goto(1)}
+  else if(ph==='ask'){R.mode='try';R.x=RTRY;goto(2)}
+  else if(ph==='plug'){helped=true;$('#bgon').style.transition='none';R.mode='plug';R.t0=10-kk;if(kk>1.1)R.lit=true,$('#bgon').style.opacity=1,$('#treeglow').classList.add('on')}
+  else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.42;catIn=true;goto(+params.get('p')||4)}}
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
 else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
   if(S.mode!=='wait')return;audio();clickSound(true);$('#start').classList.add('hide');$('#mute').classList.add('show');
   setTimeout(()=>{S.mode='walk';S.t0=T},350)})}
-if(STEP)$('#start').classList.add('hide');
+if(STEP)$('#start').style.display='none';
 requestAnimationFrame(loop);
 </script></body></html>
