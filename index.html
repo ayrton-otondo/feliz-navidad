@@ -92,7 +92,7 @@ const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search), STEP=params.get('step');
 
 /* ============ sprites ============ */
-const SETS={walkbare:8,jump:6,wave:8},SINGLE=['front_plain','front_hat_scarf'];
+const SETS={walkbare:8,turn:6,jump:6,wave:8},SINGLE=['front_plain','front_hat_scarf'];
 const imgs={};const body=$('#body');
 function mk(key,src){const im=new Image();im.src=src;im.dataset.k=key;body.appendChild(im);imgs[key]=im}
 Object.entries(SETS).forEach(([n,k])=>{for(let i=0;i<k;i++)mk(`${n}_${i}`,`personaje/${n}_${i}.png`)});
@@ -157,8 +157,8 @@ function frame(dt){
   switch(S.mode){
     case 'walk':{const d=2.8,p=Math.min(1,k/d);S.x=startX()*(1-ease(p));key='walkbare_'+md(Math.floor(T*9),8);dy=-Math.abs(Math.sin(T*9*Math.PI/8*2))*0;
       if(p>=1){S.mode='turn';S.t0=T}break}
-    case 'turn':{const p=Math.min(1,k/.34);sx=Math.abs(Math.cos(p*Math.PI/2*1.0))*(p<.5?1:1);
-      key=p<.5?'walkbare_2':'front_plain';sx=p<.5?1-p*2*.85:.15+(p-.5)*2*.85;if(p>=1){S.mode='bare';S.t0=T;S.x=0;if(!S.started){S.started=1;intro()}}break}
+    case 'turn':{const D=.15,i=Math.min(5,Math.max(0,Math.floor(k/D)));key='turn_'+i;
+      if(k>=D*6){S.mode='bare';S.t0=T;S.x=0;if(!S.started){S.started=1;intro()}}break}
     case 'bare':key='front_plain';sy=1+br*.012;sx=1-br*.006;if(S.talking)dy=-Math.abs(Math.sin(T*10))*5;break;
     case 'charge':{key='front_plain';const p=Math.min(1,k/1.0);dx=Math.sin(T*50)*3*p;sy=1-.05*p;sx=1+.03*p;S.glow=p;spiral(k);break}
     case 'jump':{const i=Math.max(0,Math.min(5,Math.floor(k/.2)));key='jump_'+i;if(k>1.25){S.mode='wave';S.t0=T}break}
@@ -248,6 +248,7 @@ for(let i=0;i<40;i++){const s=document.createElement('i');s.className='star';s.s
 /* ============ arranque (con atajos para pruebas: ?step=bare|charge|jump|wave) ============ */
 if(STEP==='bare'){S.mode='bare';S.started=1;S.x=0;intro()}
 else if(STEP==='sound'){S.mode='bare';S.started=1;S.x=0;setTimeout(()=>goto(2),200)}
+else if(STEP==='turn'){T=10;S.mode='turn';S.started=1;S.t0=10-(+params.get('k')||0)}
 else if(STEP==='charge'){S.mode='charge';S.t0=0}
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
