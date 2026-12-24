@@ -254,7 +254,7 @@ const PAGES2=[
   'Y mientras pienso en eso… intento enchufar este arbolito 🎄',
   '¿Me <b>ayudas</b>? Presiona el botón 👇',
   '¡Lo logramos! Gracias, bonita 🎄✨',
-  'Mira quién vino a ver el arbolito 🐈‍⬛'
+  'Mira quién vino a ver el arbolito… ¡y te saluda! 🐈‍⬛👋'
 ];
 /* los textos de "gracias por compartir…" pasan a la escena de los recuerdos (con las ilustraciones de los dos juntos):
    'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛'
@@ -331,7 +331,7 @@ function loadRoom(){if(roomLoaded)return;roomLoaded=true;
   $('#bgoff').src='escena/room_off.jpg';$('#bgon').src='escena/room_on.jpg';
   for(const n of ['try','ok'])for(let i=0;i<6;i++)mkIn($('#rbody'),rimgs,`${n}_${i}`,`personaje/${n}_${i}.png`);
   for(let i=0;i<8;i++)mkIn($('#rbody'),rimgs,`walk_${i}`,`personaje/walk_${i}.png`);
-  for(const [n,k] of [['idle',6],['meow',4],['walk',8]])for(let i=0;i<k;i++)mkIn($('#rcat'),cimgs,`${n}_${i}`,`gato/${n}_${i}.png`)}
+  for(const [n,k] of [['idle',6],['meow',4],['walk',8],['wave',8]])for(let i=0;i<k;i++)mkIn($('#rcat'),cimgs,`${n}_${i}`,`gato/${n}_${i}.png`)}
 function rshow(k){if(k===rcur)return;if(rcur)rimgs[rcur].classList.remove('on');rimgs[k].classList.add('on');rcur=k}
 function cshow(k){if(k===ccur)return;if(ccur)cimgs[ccur].classList.remove('on');cimgs[k].classList.add('on');ccur=k}
 function meowSound(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
@@ -379,10 +379,11 @@ function catFrame(){
   cw.style.display='block';const k=T-R.ct0;let ck='idle_0',dy=0;
   switch(R.cat){
     case 'walk':{const dur=3.2,p=Math.min(1,k/dur);R.cx=-.3+.72*p;ck='walk_'+md(Math.floor(k*11),8);dy=-Math.abs(Math.sin(k*11*Math.PI/4))*2;
-      if(p>=1){R.cat='meow';R.ct0=T;meowSound()}break}
-    case 'meow':{const seq=[0,1,2,3,2,1,0,1,3,0];ck='meow_'+seq[Math.min(seq.length-1,Math.floor(k/.13))];
-      if(k>1.4){R.cat='idle';R.ct0=T;if(!catIn){catIn=true;updateNav()}}break}
-    case 'idle':{const seq=[0,0,0,0,1,0,0,0,0,3,0,0,4,0,5];ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
+      if(p>=1){R.cat='wave';R.ct0=T;R.m2=0;meowSound()}break}
+    case 'wave':{ck='wave_'+md(Math.floor(k/.15),8);if(k>1.15&&!R.m2){R.m2=1;meowSound()}
+      if(k>2.4){R.cat='idle';R.ct0=T;if(!catIn){catIn=true;updateNav()}}break}
+    case 'idle':{const seq=[0,0,0,0,1,0,0,0,0,3,0,0,4,0,5],c=k%7;
+      if(c>5.7)ck='wave_'+md(Math.floor((c-5.7)/.15),8);else ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
   }
   cshow(ck);cw.style.left=(R.cx*100)+'%';cw.style.transform=`translate(-50%,${dy}px)`;cw.style.top=(CFEET*100-20.45)+'%'}
 function roomPageHook(){
