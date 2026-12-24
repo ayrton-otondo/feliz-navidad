@@ -63,6 +63,12 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #go:active{transform:translate(-50%,4px);box-shadow:0 2px 0 #2b2233}
 #mute{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #2b2233;box-shadow:0 3px 0 #2b2233;font-size:20px;display:none;place-items:center;cursor:pointer;z-index:7}
 #mute.show{display:grid}
+#start{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(7,11,31,.9);cursor:pointer;transition:opacity .6s}
+#start.hide{opacity:0;pointer-events:none}
+#start .tree{font-size:64px;animation:pulse 1.6s infinite}
+#start b{font-size:26px;color:#fff;text-shadow:0 3px 0 #0d1330}
+#start small{color:#c6d0ff;font-weight:600;font-size:15px}
+#start .btn{font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:8px 28px;box-shadow:0 6px 0 #2b2233}
 #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid #2b2233;border-radius:18px;padding:12px 18px;font-weight:800;color:#2b2233;text-align:center;opacity:0;pointer-events:none;transition:.3s;width:80%;z-index:8}
 #toast.show{opacity:1}
 </style></head><body>
@@ -70,6 +76,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="moon"></div><div id="stars"></div>
   <div class="hill b"></div><div class="hill"></div>
   <button id="mute">🔊</button>
+  <div id="start"><div class="tree">🎄</div><b>Una sorpresa para ti</b><div class="btn">Toca para comenzar</div><small>🔊 Con el sonido encendido</small></div>
   <div id="bubble"><div id="row"><img id="port" src="personaje/head_plain.png" alt=""><p id="txt"></p></div>
     <div id="nav"><button class="arr" id="prev" aria-label="Anterior">◀</button><div id="dots"></div><button class="arr" id="next" aria-label="Siguiente">▶</button></div></div>
 
@@ -115,8 +122,8 @@ function swoosh(t,dur,f0,f1,vol){const n=ac.sampleRate*dur,b=ac.createBuffer(1,n
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.8);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t)}
 function footstep(){if(!ac||ac.state!=='running'||muted)return;const t=ac.currentTime;
-  tone(80+Math.random()*20,t,.09,'sine',.13);                                   // golpe sordo
-  swoosh(t,.09,900+Math.random()*500,2500,.07)}                                 // crujido de nieve
+  tone(80+Math.random()*20,t,.1,'sine',.22);                                   // golpe sordo
+  swoosh(t,.1,900+Math.random()*500,2500,.14)}                                 // crujido de nieve
 function magicCharge(){audio();const t=ac.currentTime;swoosh(t,.9,300,3500,.28);
   [392,494,587,740,880,1109].forEach((f,i)=>bell(f,t+.1+i*.11,.5,.1))}
 function magicBoom(){audio();const t=ac.currentTime;tone(110,t,.5,'sine',.35);swoosh(t,.5,4000,500,.2);
@@ -158,6 +165,7 @@ function frame(dt){
   const k=T-S.t0;let key='front_plain',dx=0,dy=0,sx=1,sy=1,rot=0;
   const br=Math.sin(T*2.4);
   switch(S.mode){
+    case 'wait':key='walkbare_0';break;
     case 'walk':{const w=$('#who').clientHeight*450/720;           // altura aprox. del personaje en pantalla
       const dist=Math.abs(startX()),cycle=w*.62,speed=w*.5,dur=dist/speed;   // un ciclo de 8 cuadros = 2 pasos
       const p=Math.min(1,k/dur);S.x=startX()*(1-p);
@@ -192,7 +200,7 @@ const PAGES=[
   '¡Hola, <b>bonita</b>! 👋',
   'Hoy tengo algo <b>especial</b> para ti… 🎁',
   'Pero antes, presiona el botón para ponerle <b>magia</b> a esto ✨',
-  '¡Modo <b>navidad</b> activado! 🎅🧣🎄',
+  '¡Ya toy modo <b>navidad</b>! 🎅🧣🎄',
   '¿Preparada para tu <b>sorpresa</b>? 🎄'
 ];
 const SOUND_PAGE=2,LAST=PAGES.length-1;
@@ -261,6 +269,9 @@ else if(STEP==='turn'){T=10;S.mode='turn';S.started=1;S.t0=10-(+params.get('k')|
 else if(STEP==='charge'){S.mode='charge';S.t0=0}
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
-else{S.mode='walk';S.t0=0;S.x=startX()}
+else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
+  if(S.mode!=='wait')return;audio();clickSound(true);$('#start').classList.add('hide');$('#mute').classList.add('show');
+  setTimeout(()=>{S.mode='walk';S.t0=T},350)})}
+if(STEP)$('#start').classList.add('hide');
 requestAnimationFrame(loop);
 </script></body></html>
