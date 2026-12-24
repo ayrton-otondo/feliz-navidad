@@ -88,13 +88,20 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #rshadow{position:absolute;left:50%;bottom:2%;width:22%;height:3.4%;background:#0006;border-radius:50%;transform:translateX(-50%);filter:blur(3px)}
 #rcatw{position:absolute;height:21%;aspect-ratio:520/460;top:59.5%;left:0;will-change:transform;display:none}
 #rcat{position:absolute;inset:0}
-#rval{position:absolute;height:41%;aspect-ratio:820/720;top:30.85%;left:47%;transform:translateX(-50%);display:none;will-change:transform}
-#rval.show{display:block;animation:vpop .7s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes vpop{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.4)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-#rvbody{position:absolute;inset:0;transform-origin:50% 97%}
-#rvbody img{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
-#rvbody img.on{display:block}
-#rvshadow{position:absolute;left:50%;bottom:2%;width:22%;height:3.4%;background:#0006;border-radius:50%;transform:translateX(-50%);filter:blur(3px)}
+#mem{position:absolute;inset:0;z-index:2;display:none;background:#10162b;overflow:hidden}
+#mem.show{display:block}
+.mi{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+.mi.on{opacity:1}
+.mi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mi.on img{animation:kb 11s ease-out both}
+.mi:nth-child(even).on img{animation-name:kb2}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(-1.5%)}}
+@keyframes kb2{from{transform:scale(1.14)}to{transform:scale(1.02) translateY(1%)}}
+.mi .ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 20px "Baloo 2",sans-serif;color:#fff;text-align:center;padding:30%;background:linear-gradient(160deg,#2a3560,#4b2f4a)}
+.mi .ph b{font-size:72px}
+.mi.miss img{display:none}.mi.miss .ph{display:flex}
+#go3{position:absolute;left:50%;bottom:5%;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.5s;z-index:5;font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:10px 26px;box-shadow:0 6px 0 #2b2233;cursor:pointer;white-space:nowrap}
+#go3.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #help,#go2{position:absolute;left:50%;bottom:5%;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.5s;z-index:5;
   font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:10px 26px;box-shadow:0 6px 0 #2b2233;cursor:pointer;white-space:nowrap}
 #help.show,#go2.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -106,11 +113,15 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 <div id="app">
   <div class="moon"></div><div id="stars"></div>
   <div class="hill b"></div><div class="hill"></div>
+  <div id="mem">
+    <div class="mi"><img src="recuerdos/sushi.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🍣</b>Aquí va la ilustración del sushi</div></div>
+    <div class="mi"><img src="recuerdos/pelicula.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🎬</b>Aquí va la ilustración de la película</div></div>
+    <div class="mi"><img src="recuerdos/auto.jpg" alt="" onerror="this.parentNode.classList.add('miss')"><div class="ph"><b>🚗</b>Aquí va la ilustración del auto</div></div>
+  </div>
   <div id="room"><div id="rlayer">
     <img class="bg" id="bgoff" alt=""><img class="bg" id="bgon" alt=""><div id="treeglow"></div>
     <div id="rcatw"><div id="rcat"></div></div>
-    <div id="rval"><div id="rvshadow"></div><div id="rvbody"><img id="vwave" src="valeria/wave1.png" alt=""><img id="vfront" src="valeria/front.png" alt=""></div></div>
-    <div id="rwho"><div id="rshadow"></div><div id="rbody"></div></div>
+        <div id="rwho"><div id="rshadow"></div><div id="rbody"></div></div>
   </div></div>
   <button id="mute">🔊</button>
   <div id="start"><div class="tree">🎄</div><b>Para Valeria</b><div class="btn">Iniciar</div><small>🔊 Con el sonido encendido</small></div>
@@ -130,6 +141,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <button id="go">Empezar ▶</button>
   <button id="help">🔌 Presiona para ayudar</button>
   <button id="go2">Continuar ▶</button>
+  <button id="go3">Continuar ▶</button>
   <div id="toast"></div>
 </div>
 
@@ -213,7 +225,7 @@ const S={mode:'walk',t0:0,hat:false,talking:false,sx:1,shake:0,glow:0,x:0};
 let T=0;const ease=k=>1-Math.pow(1-k,3);
 function startX(){return -($('#app').clientWidth/2+$('#who').clientWidth*.35)}
 function frame(dt){
-  if(scene===2){roomFrame(dt);portrait();return}
+  if(scene>=2){if(scene===2)roomFrame(dt);portrait();return}
   const k=T-S.t0;let key='front_plain',dx=0,dy=0,sx=1,sy=1,rot=0;
   const br=Math.sin(T*2.4);
   switch(S.mode){
@@ -262,14 +274,15 @@ const PAGES2=[
   'Bueno, sigamos poniendo el ambiente <b>navideño</b> 🎄',
   '¡Verga, no alcanzo! 😩 ¿Me <b>ayudas</b>? Presiona el botón 👇',
   '¡Lo logramos! Gracias, bonita 🎄✨',
-  'Mira quién vino a ver el arbolito 🐈‍⬛',
-  '¡Y mira quién llegó! Aquí estamos los <b>dos</b> 💛'
+  'Mira quién vino a ver el arbolito 🐈‍⬛'
 ];
-/* los textos de "gracias por compartir…" pasan a la escena de los recuerdos (con las ilustraciones de los dos juntos):
-   'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛'
-   'Me gusta que seas parte <b>esencial</b> de mis días, y poder compartir juntos momentos lindos ✨' */
+const PAGES3=[
+  'Gracias por compartir conmigo muchos momentos de <b>felicidad</b> 💛',
+  'Me gusta que seas parte <b>esencial</b> de mis días…',
+  '…y poder compartir juntos momentos <b>lindos</b> ✨'
+];
 let SOUND_PAGE=2,LAST=PAGES.length-1,scene=1,helped=false,catIn=false;
-const blocked=()=>scene===1?(page===SOUND_PAGE&&!soundOn):((page===2&&!helped)||(page===3&&!catIn));
+const blocked=()=>scene===1?(page===SOUND_PAGE&&!soundOn):scene===2?((page===2&&!helped)||(page===3&&!catIn)):false;
 function setPages(arr){PAGES=arr;LAST=arr.length-1;dotsEl.innerHTML='';arr.forEach(()=>dotsEl.appendChild(document.createElement('i')));page=-1;typed=false}
 PAGES.forEach(()=>dotsEl.appendChild(document.createElement('i')));
 let page=-1,typed=false,tok=0,cur=null,soundOn=false,busy=false,maxPage=0;
@@ -291,11 +304,13 @@ function updateNav(){
   $('#go').classList.toggle('show',scene===1&&typed&&!busy&&page===LAST);
   $('#help').classList.toggle('show',scene===2&&typed&&!busy&&page===2&&!helped);
   $('#go2').classList.toggle('show',scene===2&&typed&&!busy&&page===LAST);
+  $('#go3').classList.toggle('show',scene===3&&typed&&!busy&&page===LAST);
   $('#sw').classList.toggle('show',scene===1&&typed&&!busy&&page===SOUND_PAGE&&!soundOn);
 }
 async function goto(i){
   page=Math.max(0,Math.min(LAST,i));maxPage=Math.max(maxPage,page);typed=false;tok++;const my=tok;
   if(scene===2)roomPageHook();
+  if(scene===3)memShow(page);
   bubble.classList.add('show');updateNav();
   await typeInto(PAGES[page],my);
   if(my!==tok)return;typed=true;updateNav()}
@@ -329,7 +344,15 @@ $('#toggle').addEventListener('pointerdown',toggleSound);
 $('#mute').addEventListener('pointerdown',()=>{audio();setMute(!muted)});
 $('#go').addEventListener('pointerdown',()=>startRoom());
 $('#help').addEventListener('pointerdown',()=>helpPlug());
-$('#go2').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Aquí siguen <b>nuestros recuerdos</b> 🍣🎬🚗<br><small>(los construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
+$('#go2').addEventListener('pointerdown',()=>startMem());
+$('#go3').addEventListener('pointerdown',()=>{clickSound(true);const t=$('#toast');t.innerHTML='Ahora viene <b>tu regalo</b> 🎁<br><small>(lo construimos a continuación)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)});
+function memShow(i){document.querySelectorAll('#mem .mi').forEach((m,k)=>{m.classList.toggle('on',k===i)})}
+async function startMem(){
+  if(scene===3||busy)return;scene=3;busy=true;clickSound(true);
+  bubble.classList.remove('show');$('#go2').classList.remove('show');
+  const f=$('#flash');f.style.transition='opacity .5s';f.style.opacity=1;await wait(550);
+  $('#room').classList.remove('show');$('#mem').classList.add('show');snowOn=true;
+  setPages(PAGES3);f.style.opacity=0;busy=false;setTimeout(()=>goto(0),400)}
 
 /* ============ ESCENA 2: la sala, el árbol y el gato ============ */
 const R={mode:'off',t0:0,x:-.3,lit:false,cat:'off',ct0:0,cx:-.3};
@@ -382,12 +405,12 @@ function roomFrame(dt){
     case 'happy':key='ok_5';sy=1+br*.012;sx=1-br*.006;break;
   }
   rshow(key);placeRoom();$('#rbody').style.transform=`translateY(${dy}px) scale(${sx},${sy})`;
-  catFrame();valeriaFrame()}
+  catFrame()}
 function catFrame(){
   const cw=$('#rcatw');if(R.cat==='off'){cw.style.display='none';return}
   cw.style.display='block';const k=T-R.ct0;let ck='idle_0',dy=0;
   switch(R.cat){
-    case 'walk':{const dur=3.2,p=Math.min(1,k/dur);R.cx=-.3+.57*p;ck='walk_'+md(Math.floor(k*11),8);dy=-Math.abs(Math.sin(k*11*Math.PI/4))*2;
+    case 'walk':{const dur=3.2,p=Math.min(1,k/dur);R.cx=-.3+.72*p;ck='walk_'+md(Math.floor(k*11),8);dy=-Math.abs(Math.sin(k*11*Math.PI/4))*2;
       if(p>=1){R.cat='wave';R.ct0=T;R.m2=0;meowSound()}break}
     case 'wave':{ck='wave_'+md(Math.floor(k/.15),8);if(k>1.15&&!R.m2){R.m2=1;meowSound()}
       if(k>2.4){R.cat='idle';R.ct0=T;if(!catIn){catIn=true;updateNav()}}break}
@@ -395,18 +418,7 @@ function catFrame(){
       if(c>5.7)ck='wave_'+md(Math.floor((c-5.7)/.15),8);else ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
   }
   cshow(ck);cw.style.left=(R.cx*100)+'%';cw.style.transform=`translate(-50%,${dy}px)`;cw.style.top=(CFEET*100-20.45)+'%'}
-function valeriaIn(){
-  if(R.val)return;R.val=true;const v=$('#rval');v.classList.add('show');$('#vwave').classList.add('on');R.vt0=T;
-  const f=$('#flash');f.style.transition='none';f.style.opacity=.6;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});
-  const A=$('#app').getBoundingClientRect(),L=$('#rlayer').getBoundingClientRect();
-  burst(50,{x:L.left-A.left+L.width*.47,y:L.top-A.top+L.height*.5});
-  if(ac&&!muted){const t=ac.currentTime;[784,988,1175,1568].forEach((fq,i)=>bell(fq,t+i*.08,.9,.14))}}
-function valeriaFrame(){
-  if(!R.val)return;const k=T-R.vt0,b=$('#rvbody'),br=Math.sin(T*2.2);
-  const waving=k<2.6;$('#vwave').classList.toggle('on',waving);$('#vfront').classList.toggle('on',!waving);
-  b.style.transform=waving?`rotate(${Math.sin(k*9)*1.6}deg)`:`scale(${1-br*.006},${1+br*.012})`}
 function roomPageHook(){
-  if(page===5)valeriaIn();
   if(helped)return;
   const want=page===0?'talk':page===1?'try':'ask';
   if(['talk','try','ask'].includes(R.mode)&&R.mode!==want){R.mode=want;R.t0=T}}
@@ -437,7 +449,8 @@ else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app')
   else if(ph==='enter'){R.mode='enter';R.x=-.3;R.t0=10-kk}
   else if(ph==='ask'){R.mode='try';R.x=RTRY;goto(2)}
   else if(ph==='plug'){helped=true;$('#bgon').style.transition='none';R.mode='plug';R.t0=10-kk;if(kk>1.1)R.lit=true,$('#bgon').style.opacity=1,$('#treeglow').classList.add('on')}
-  else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.27;catIn=true;goto(+params.get('p')||4)}}
+  else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.42;catIn=true;goto(+params.get('p')||4)}}
+else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=true;snowAmt=1;scene=3;$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
 else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
