@@ -381,7 +381,7 @@ function catFrame(){
       if(p>=1){R.cat='meow';R.ct0=T;meowSound()}break}
     case 'meow':{const seq=[0,1,2,3,2,1,0,1,3,0];ck='meow_'+seq[Math.min(seq.length-1,Math.floor(k/.13))];
       if(k>1.4){R.cat='idle';R.ct0=T;if(!catIn){catIn=true;updateNav()}}break}
-    case 'idle':{const seq=[0,0,0,0,1,0,0,2,0,0,0,5,0,0,4];ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
+    case 'idle':{const seq=[0,0,0,0,1,0,0,0,0,3,0,0,4,0,5];ck='idle_'+seq[Math.floor(k/.45)%seq.length];break}
   }
   cshow(ck);cw.style.left=(R.cx*100)+'%';cw.style.transform=`translate(-50%,${dy}px)`;cw.style.top=(CFEET*100-20.45)+'%'}
 function roomPageHook(){
