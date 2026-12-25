@@ -436,10 +436,10 @@ $('#go4').addEventListener('pointerdown',()=>startGame());
 $('#go5').addEventListener('pointerdown',()=>startChimney());
 /* ============ escena 6: llevar el regalo ============ */
 const DV={x:-20,walk:false,f:[],cur:0,ph:'',t:0,lift:0,sc:1};
-function loadDeliv(){if(DV.ok)return;DV.ok=true;for(let i=0;i<20;i++){const im=new Image();im.src=i<8?`personaje/walkbox_${i}.png`:i<14?`personaje/pack_${i-8}.png`:`personaje/superjump_${i-14}.png`;$('#dwho').appendChild(im);DV.f[i]=im}DV.f[0].classList.add('on')}
+function loadDeliv(){if(DV.ok)return;DV.ok=true;for(let i=0;i<28;i++){const im=new Image();im.src=i<8?`personaje/walkbox_${i}.png`:i<14?`personaje/pack_${i-8}.png`:i<20?`personaje/superjump_${i-14}.png`:`personaje/pack2_${i-20}.png`;$('#dwho').appendChild(im);DV.f[i]=im}DV.f[0].classList.add('on')}
 function delivFrame(dt){if(!DV.ok)return;let k=0;
   if(DV.ph){DV.t+=dt;const t=DV.t;
-    if(DV.ph==='pack'){k=t<1.1?8:t<2.2?9:10;if(t>=3){DV.ph='up';DV.t=0}}
+    if(DV.ph==='pack'){const PT=[.4,.5,.55,.5,.55,.5,.5,.65];let a=0,j=0;while(j<7&&t>=a+PT[j]){a+=PT[j];j++}k=20+j;if(j>=4&&!DV.spk){DV.spk=1;const r=$('#deliv').getBoundingClientRect();burst(18,{x:r.width*(DV.x+6)/100,y:r.height*.85});if(ac&&!muted)bell(1318,ac.currentTime,.6,.08)}if(t>=4.2){DV.ph='up';DV.t=0}}
     else if(DV.ph==='up'){if(t<.45){k=t<.15?14:15;DV.lift=-t*4}else{const u=t-.45;k=u<.22?16:17;DV.lift=u*u*170+u*40;
         if(!DV.boom){DV.boom=1;swooshUp();const r=$('#deliv').getBoundingClientRect();burst(30,{x:r.width*DV.x/100,y:r.height*.92})}
         if(DV.lift>120&&!DV.out){DV.out=1;const f=$('#flash');f.style.transition='opacity .35s';f.style.opacity=1;setTimeout(()=>startRoof(),400)}}}
@@ -459,7 +459,7 @@ function delivFrame(dt){if(!DV.ok)return;let k=0;
   $('#dbg').style.backgroundPositionX=(8+Math.min(70,Math.max(0,DV.x+20))/70*40)+'%'}
 function swooshUp(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(1400,t+.5);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(g);g.connect(master);o.start(t);o.stop(t+.56)}
 function swoosh(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(120,t+.7);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.75);o.connect(g);g.connect(master);o.start(t);o.stop(t+.76)}
-function startChimney(){if(scene!==6||DV.ph)return;clickSound(true);busy=true;bubble.classList.remove('show');$('#go5').classList.remove('show');DV.ph='pack';DV.t=0}
+function startChimney(){if(scene!==6||DV.ph)return;clickSound(true);busy=true;bubble.classList.remove('show');$('#go5').classList.remove('show');DV.ph='pack';DV.t=0;DV.spk=0}
 async function startDeliv(){
   if(scene===6)return;busy=true;clickSound(true);loadDeliv();
   const f=$('#flash');f.style.transition='opacity .5s';f.style.opacity=1;await wait(550);
