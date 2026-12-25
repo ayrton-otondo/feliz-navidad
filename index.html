@@ -289,8 +289,22 @@ new Image().src='personaje/head_plain.webp';
 
 /* ============ audio (Web Audio, sin archivos) ============ */
 let ac=null,master=null,muted=false,jingleOn=false,jTimer=null;
-function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}
-  if(ac.state==='suspended')ac.resume();if(MUSWANT&&!MUS)musicTo(MUSWANT);return ac}
+let unlockEl=null;
+function silentWav(){const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function audio(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination)}
+  // iPhone: que suene aunque el interruptor de silencio esté activado
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+  if(!unlockEl){try{unlockEl=new window.Audio();unlockEl.src=silentWav();unlockEl.loop=true;unlockEl.setAttribute('playsinline','');const pr=unlockEl.play();if(pr)pr.catch(()=>{unlockEl=null})}catch(e){unlockEl=null}}
+  if(ac.state!=='running'){const pr=ac.resume();if(pr&&pr.catch)pr.catch(()=>{})}
+  // un sonido mudo dentro del gesto termina de desbloquear Safari
+  if(!ac._kick){ac._kick=1;const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.05)}
+  if(MUSWANT&&!MUS)musicTo(MUSWANT);return ac}
+// Safari solo acepta activar el sonido con touchend / click: reintentar en esos gestos
+for(const ev of ['touchend','click','pointerup','keydown'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'||!unlockEl&&ac)audio()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){const pr=ac.resume();if(pr&&pr.catch)pr.catch(()=>{})}});
 function tone(f,t,d,type='triangle',vol=.2,out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);
   o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.05)}
