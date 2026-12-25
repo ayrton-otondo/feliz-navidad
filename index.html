@@ -63,6 +63,10 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #go:active{transform:translate(-50%,4px);box-shadow:0 2px 0 #2b2233}
 #mute{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #2b2233;box-shadow:0 3px 0 #2b2233;font-size:20px;display:none;place-items:center;cursor:pointer;z-index:7}
 #mute.show{display:grid}
+#loader{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1028;color:#fff;font-weight:800;font-size:20px;text-align:center}
+#loader.show{display:flex}#loader .tree{font-size:64px;animation:lbob 1s ease-in-out infinite alternate}@keyframes lbob{to{transform:translateY(-10px) scale(1.06)}}
+#loader .bar{width:62%;height:12px;border-radius:8px;background:#26305a;overflow:hidden}#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c25a,#d9483b);transition:width .2s}
+#start.wait .btn{opacity:.55}
 #start{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(7,11,31,.9);cursor:pointer;transition:opacity .6s}
 #start.hide{opacity:0;pointer-events:none}
 #start .tree{font-size:64px;animation:pulse 1.6s infinite}
@@ -135,9 +139,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .ybtn{font:800 20px "Baloo 2",sans-serif;color:#2b2233;background:#f4c95d;border:4px solid #2b2233;border-radius:20px;padding:10px 26px;box-shadow:0 6px 0 #2b2233;cursor:pointer;white-space:nowrap}
 .ybtn:active{transform:translateY(4px);box-shadow:0 2px 0 #2b2233}
 #go4{position:absolute;left:50%;bottom:5%;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.5s;z-index:5}
-#deliv{position:absolute;inset:0;z-index:2;display:none;pointer-events:none;overflow:hidden}
+#deliv{position:absolute;inset:0;z-index:2;display:none;pointer-events:none;overflow:hidden;background:#0d1430}
 #deliv.show{display:block}
-#dbg{position:absolute;inset:0;background:url(escena/calle_noche.jpg) 0% 50%/cover no-repeat}
+#dbg{position:absolute;inset:0;background:url(escena/calle_noche.webp) 0% 50%/cover no-repeat}
 #dwho{position:absolute;left:-20%;bottom:5%;height:46%;aspect-ratio:820/720;transform:translateX(-50%);transform-origin:50% 97%}
 #dwho img{position:absolute;inset:0;width:100%;height:100%;display:none}
 #dwho img.on{display:block}
@@ -148,7 +152,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #go5{position:absolute;left:50%;bottom:5%;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.5s;z-index:5}
 #go5.show{opacity:1;pointer-events:auto;transform:translate(-50%,0);animation:pulseh 1.4s infinite}
 #go4.show{opacity:1;pointer-events:auto;transform:translate(-50%,0);animation:pulseh 1.4s infinite}
-#game{position:absolute;inset:0;z-index:6;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:absolute;inset:0;z-index:6;display:none;background:#0d1430;touch-action:none;user-select:none;-webkit-user-select:none}
 #game.show{display:block}
 #gcv{position:absolute;inset:0;width:100%;height:100%}
 #ghud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px 0 66px;font:800 22px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #2b2233;pointer-events:none}
@@ -195,8 +199,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
         <div id="rwho"><div id="rshadow"></div><div id="rbody"></div></div>
   </div></div>
   <button id="mute">🔊</button>
-  <div id="start"><div class="tree">🎄</div><b>Para Valeria</b><div class="btn">Iniciar</div><small>🔊 Con el sonido encendido</small></div>
-  <div id="bubble"><div id="row"><img id="port" src="personaje/head_plain.png" alt=""><p id="txt"></p></div>
+  <div id="loader"><div class="tree">🎄</div><div id="ltxt">Cargando la magia…</div><div class="bar"><i id="lbar"></i></div></div>
+  <div id="start" class="wait"><div class="tree">🎄</div><b>Para Valeria</b><div class="btn">Iniciar</div><small>🔊 Con el sonido encendido</small></div>
+  <div id="bubble"><div id="row"><img id="port" src="personaje/head_plain.webp" alt=""><p id="txt"></p></div>
     <div id="nav"><button class="arr" id="prev" aria-label="Anterior">◀</button><div id="dots"></div><button class="arr" id="next" aria-label="Siguiente">▶</button></div></div>
 
   <div id="stage"><div id="who"><div id="mover">
@@ -212,7 +217,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <button id="go">Empezar ▶</button>
   <button id="help">🔌 Presiona para ayudar</button>
   <div id="conf"><div id="confwho"></div></div>
-  <div id="deliv"><div id="dbg"></div><img id="chb" class="chim" src="escena/chimenea.png"><div id="dwho"></div><img id="chf" class="chim" src="escena/chimenea.png"></div>
+  <div id="deliv"><div id="dbg"></div><img id="chb" class="chim" src="escena/chimenea.webp"><div id="dwho"></div><img id="chf" class="chim" src="escena/chimenea.webp"></div>
   <div id="game"><canvas id="gcv"></canvas>
     <div id="ghud"><span id="gscore">🛍️ 0/15</span><span id="glives">❤️❤️❤️</span></div>
     <div id="gcount"></div>
@@ -226,6 +231,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 </div>
 
 <script>
+const ALLIMG=[];let CURIMG=null;{const _I=window.Image;const P=function(w,h){const i=new _I(w,h);ALLIMG.push(i);if(CURIMG)CURIMG.push(i);return i};P.prototype=_I.prototype;window.Image=P}
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search), STEP=params.get('step');
 
@@ -233,12 +239,12 @@ const params=new URLSearchParams(location.search), STEP=params.get('step');
 const SETS={walkbare:8,turn:6,jump:6,wave:8},SINGLE=['front_plain','front_hat_scarf'];
 const imgs={};const body=$('#body');
 function mk(key,src){const im=new Image();im.src=src;im.dataset.k=key;body.appendChild(im);imgs[key]=im}
-Object.entries(SETS).forEach(([n,k])=>{for(let i=0;i<k;i++)mk(`${n}_${i}`,`personaje/${n}_${i}.png`)});
-SINGLE.forEach(n=>mk(n,`personaje/${n}.png`));
+Object.entries(SETS).forEach(([n,k])=>{for(let i=0;i<k;i++)mk(`${n}_${i}`,`personaje/${n}_${i}.webp`)});
+SINGLE.forEach(n=>mk(n,`personaje/${n}.webp`));
 let curKey=null;const md=(n,m)=>((n%m)+m)%m;
 function show(k){if(k===curKey)return;if(curKey)imgs[curKey].classList.remove('on');imgs[k].classList.add('on');curKey=k}
-const HEAD_HAT=[...Array(8)].map((_,i)=>`personaje/head_${i}.png`);HEAD_HAT.forEach(s=>{new Image().src=s});
-new Image().src='personaje/head_plain.png';
+const HEAD_HAT=[...Array(8)].map((_,i)=>`personaje/head_${i}.webp`);HEAD_HAT.forEach(s=>{new Image().src=s});
+new Image().src='personaje/head_plain.webp';
 
 /* ============ audio (Web Audio, sin archivos) ============ */
 let ac=null,master=null,muted=false,jingleOn=false,jTimer=null;
@@ -441,7 +447,7 @@ $('#go4').addEventListener('pointerdown',()=>startGame());
 $('#go5').addEventListener('pointerdown',()=>startChimney());
 /* ============ escena 6: llevar el regalo ============ */
 const DV={x:-20,walk:false,f:[],cur:0,ph:'',t:0,lift:0,sc:1};
-function loadDeliv(){if(DV.ok)return;DV.ok=true;for(let i=0;i<28;i++){const im=new Image();im.src=i<8?`personaje/walkbox_${i}.png`:i<14?`personaje/pack_${i-8}.png`:i<20?`personaje/superjump_${i-14}.png`:`personaje/pack2_${i-20}.png`;$('#dwho').appendChild(im);DV.f[i]=im}DV.f[0].classList.add('on')}
+function loadDeliv(){if(DV.ok)return;DV.ok=true;for(let i=0;i<28;i++){const im=new Image();im.src=i<8?`personaje/walkbox_${i}.webp`:i<14?`personaje/pack_${i-8}.webp`:i<20?`personaje/superjump_${i-14}.webp`:`personaje/pack2_${i-20}.webp`;$('#dwho').appendChild(im);DV.f[i]=im}DV.f[0].classList.add('on')}
 function delivFrame(dt){if(!DV.ok)return;let k=0;
   if(DV.ph){DV.t+=dt;const t=DV.t;
     if(DV.ph==='pack'){const PT=[.4,.5,.55,.5,.55,.5,.5,.65];let a=0,j=0;while(j<7&&t>=a+PT[j]){a+=PT[j];j++}k=20+j;if(j>=4&&!DV.spk){DV.spk=1;const r=$('#deliv').getBoundingClientRect();burst(18,{x:r.width*(DV.x+6)/100,y:r.height*.85});if(ac&&!muted)bell(1318,ac.currentTime,.6,.08)}if(t>=4.2){DV.ph='up';DV.t=0}}
@@ -474,7 +480,7 @@ async function startDeliv(){
 /* ============ confesión ============ */
 const CONF={};
 function loadConf(){if(CONF.ok)return;CONF.ok=true;
-  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3']){const im=new Image();im.src=`personaje/${n}.png`;$('#confwho').appendChild(im);CONF[n]=im}
+  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3']){const im=new Image();im.src=`personaje/${n}.webp`;$('#confwho').appendChild(im);CONF[n]=im}
   CONF.cur='front_hat_scarf';CONF[CONF.cur].classList.add('on')}
 function confFrame(){if(!CONF.ok)return;
   const k=S.talking?'gest_'+[0,1,2,3,1,0][md(Math.floor(T*3.2),6)]:'front_hat_scarf';
@@ -497,8 +503,8 @@ const GM={walls:[],lane:0,px:0,jt:-1,objs:[],side:[],pops:[],speed:13,spawn:0,go
 let gcv,gx,GW=0,GH=0;const J={};
 function gl(src){const i=new Image();i.src=src;return i}
 function loadGame(){if(J.bg)return;
-  J.bg=gl('juego/fondo.jpg');
-  for(const [k,n] of [['run',8],['jump',6],['lane',4],['hit',3],['prop',6],['item',NITEM],['obst',6],['fac',4]])J[k]=Array.from({length:n},(_,i)=>gl(`juego/${k}_${i}.png`));
+  J.bg=gl('juego/fondo.webp');
+  for(const [k,n] of [['run',8],['jump',6],['lane',4],['hit',3],['prop',6],['item',NITEM],['obst',6],['fac',4]])J[k]=Array.from({length:n},(_,i)=>gl(`juego/${k}_${i}.webp`));
   gcv=$('#gcv');gx=gcv.getContext('2d')}
 function gSize(){const r=gcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width*d!==GW||r.height*d!==GH){GW=gcv.width=Math.round(r.width*d);GH=gcv.height=Math.round(r.height*d)}}
 function resetGame(){Object.assign(GM,{lane:0,px:0,jt:-1,objs:[],side:[],pops:[],speed:13,spawn:.8,got:0,lives:3,inv:0,hitT:0,run:false,dist:0});
@@ -621,8 +627,8 @@ function gWin(){GM.run=false;burst(90);if(ac&&!muted){const t=ac.currentTime;[52
 const RF={};
 function rRand(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function loadRoof(){if(RF.ok)return;RF.ok=true;loadGame();
-  RF.bg=gl('escena/calle_noche.jpg');RF.ch=gl('escena/chimenea.png');
-  RF.runF=Array.from({length:8},(_,i)=>gl(`personaje/runsack_${i}.png`));RF.jump=Array.from({length:6},(_,i)=>gl(`personaje/jump_${i}.png`));RF.jup=gl('personaje/pack_4.png');RF.jdn=gl('personaje/pack_5.png');RF.js=Array.from({length:6},(_,i)=>gl(`personaje/jumpsack_${i}.png`));RF.sj=Array.from({length:6},(_,i)=>gl(`personaje/superjump_${i}.png`));RF.hs=Array.from({length:6},(_,i)=>gl(`personaje/hitsack_${i}.png`))}
+  RF.bg=gl('escena/calle_noche.webp');RF.ch=gl('escena/chimenea.webp');
+  RF.runF=Array.from({length:8},(_,i)=>gl(`personaje/runsack_${i}.webp`));RF.jump=Array.from({length:6},(_,i)=>gl(`personaje/jump_${i}.webp`));RF.jup=gl('personaje/pack_4.webp');RF.jdn=gl('personaje/pack_5.webp');RF.js=Array.from({length:6},(_,i)=>gl(`personaje/jumpsack_${i}.webp`));RF.sj=Array.from({length:6},(_,i)=>gl(`personaje/superjump_${i}.webp`));RF.hs=Array.from({length:6},(_,i)=>gl(`personaje/hitsack_${i}.webp`))}
 function airF(vy){return RF.js[vy<-.7?1:vy<-.2?2:vy<.3?3:4]}
 function poseF(snow,ground,vy,hitAt,landAt,won,runIm){if(won)return RF.hs[4+Math.floor(T*2.5)%2];const h=T-(hitAt||-9);if(snow){if(h<.35)return RF.hs[0];if(h<1)return RF.hs[1]}else{if(h<.65)return RF.hs[1];if(h<1)return RF.hs[2]}if(!ground)return airF(vy);if(T-(landAt||-9)<.1)return RF.js[5];return runIm}
 function buildRoof(){const r=rRand(7),B=[],HZ=[],IT=[];let x=-.3,y=.66;
@@ -710,7 +716,7 @@ function rWin(){RF.run=false;burst(70);if(ac&&!muted){const t=ac.currentTime;[52
 const BS={};
 const BZ=1,PF=.105,VF=.17,PHP=100,VHP=300;
 function loadBoss(){if(BS.ok)return;BS.ok=true;loadRoof();
-  BS.bg=gl('juego/puente2.jpg');const L=(n,k)=>Array.from({length:k},(_,i)=>gl(`juego/pelea/${n}_${i}.png`));BS.P={walk:L('pwalk',8),combo:L('pcombo',8),jump:L('pjump',8),hurt:L('phurt',6),misc:L('pmisc',6)};BS.V={walk:L('vwalk',8),punch:L('vpunch',8),hurt:L('vhurt',8),misc:L('vmisc',6)};BS.val=Array.from({length:6},(_,i)=>gl(`valeria/wait_${i}.png`))}
+  BS.bg=gl('juego/puente2.webp');const L=(n,k)=>Array.from({length:k},(_,i)=>gl(`juego/pelea/${n}_${i}.webp`));BS.P={walk:L('pwalk',8),combo:L('pcombo',8),jump:L('pjump',8),hurt:L('phurt',6),misc:L('pmisc',6)};BS.V={walk:L('vwalk',8),punch:L('vpunch',8),hurt:L('vhurt',8),misc:L('vmisc',6)};BS.val=Array.from({length:6},(_,i)=>gl(`valeria/wait_${i}.webp`))}
 // suelo del puente en coordenadas de la imagen (u: 0..1 ancho, v: 0..1 alto)
 function bGround(u){if(BS.broken&&Math.abs(u-BS.hc)<.075)return 2;if(u<.135)return .596;if(u>.845)return .594;const t=(u-.135)/.71;return .597-.002*t+.013*Math.sin(Math.PI*t)}
 function bRect(){const W=GW,H=GH,im=BS.bg,iw=im.naturalWidth||1512,ih=im.naturalHeight||2688,s=Math.max(W/iw,H/ih)*BZ,dw=iw*s,dh=ih*s;
@@ -893,7 +899,7 @@ function bWin(){burst(90);if(ac&&!muted){const t=ac.currentTime;[523,659,784,104
   $('#bnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);startHug()})},1200)}
 /* ============ escena 9: el abrazo ============ */
 const HG={};
-function loadHug(){if(HG.ok)return;HG.ok=true;HG.bg=gl('escena/acantilado.jpg');HG.her=gl('escena/abrazo_ella.png');HG.f=Array.from({length:6},(_,i)=>gl(`escena/abrazo_${i}.png`));HG.g=Array.from({length:8},(_,i)=>gl(`escena/entrega_${i}.png`))}
+function loadHug(){if(HG.ok)return;HG.ok=true;HG.bg=gl('escena/acantilado.webp');HG.her=gl('escena/abrazo_ella.webp');HG.f=Array.from({length:6},(_,i)=>gl(`escena/abrazo_${i}.webp`));HG.g=Array.from({length:8},(_,i)=>gl(`escena/entrega_${i}.webp`))}
 function hBubble(c,txt,bx,by,k){c.save();c.font=`800 ${24*k}px "Baloo 2",sans-serif`;const tw=c.measureText(txt).width;bx=Math.min(Math.max(bx,tw/2+20*k),gx.canvas.width-tw/2-20*k);c.fillStyle='#fff';c.strokeStyle='#2b2233';c.lineWidth=3*k;c.beginPath();c.roundRect(bx-tw/2-14*k,by-26*k,tw+28*k,44*k,18*k);c.fill();c.stroke();c.textAlign='center';c.fillStyle='#2b2233';c.fillText(txt,bx,by+4*k);c.restore()}
 function startGift(){clickSound(true);$('#gmsg').classList.add('hide');HG.ph='gift';HG.t=0;HG.gbtn=0;HG.spk=0}
 function startHug(){scene=9;busy=false;loadHug();loadRoof();Object.assign(HG,{ph:'walk',x:-.14,t:0,hearts:0,btn:0});snowOn=true;
@@ -932,7 +938,7 @@ const MSETS=[{el:'#aP0',pre:'s',seq:[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,
              {el:'#aP1',pre:'p',seq:[[0,1.8],[1,1.6],[2,1.5],[3,1.9],[4,1.5],[5,2.0]]},
              {el:'#aP2',pre:'a',seq:[[0,1.8],[1,1.5],[2,1.7],[3,1.9],[4,2.0],[5,2.0]]}];
 function buildActors(){if(MEMS.built)return;MEMS.built=true;
-  for(const m of MSETS){m.f=[];for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/${m.pre}_${i}.jpg`;$(m.el).appendChild(im);m.f[i]=im}m.f[0].classList.add('on');m.last=0}}
+  for(const m of MSETS){m.f=[];for(let i=0;i<6;i++){const im=new Image();im.className='pf';im.src=`recuerdos/${m.pre}_${i}.webp`;$(m.el).appendChild(im);m.f[i]=im}m.f[0].classList.add('on');m.last=0}}
 function seqAt(seq,t){const tot=seq.reduce((a,b)=>a+b[1],0);t=((t%tot)+tot)%tot;for(const [f,d] of seq){if(t<d)return f;t-=d}return 0}
 function memFrame(){if(!MEMS.built||!$('#mem').classList.contains('show'))return;const m=MSETS[page];if(!m)return;
   const f=seqAt(m.seq,T-memT0);if(f!==m.last){m.f[m.last].classList.remove('on');m.f[f].classList.add('on');m.last=f}}
@@ -950,10 +956,10 @@ const RTRY=.5,RPLUG=.65,FEET=.707,CFEET=.80;       // posiciones como fracción 
 const rimgs={},cimgs={};let roomLoaded=false,rcur=null,ccur=null;
 function mkIn(parent,store,key,src){const im=new Image();im.src=src;parent.appendChild(im);store[key]=im}
 function loadRoom(){if(roomLoaded)return;roomLoaded=true;setTimeout(buildActors,1500);
-  $('#bgoff').src='escena/room_off.jpg';$('#bgon').src='escena/room_on.jpg';
-  for(const n of ['try','ok'])for(let i=0;i<6;i++)mkIn($('#rbody'),rimgs,`${n}_${i}`,`personaje/${n}_${i}.png`);
-  for(let i=0;i<8;i++)mkIn($('#rbody'),rimgs,`walk_${i}`,`personaje/walk_${i}.png`);
-  for(const [n,k] of [['idle',6],['meow',4],['walk',8],['wave',8]])for(let i=0;i<k;i++)mkIn($('#rcat'),cimgs,`${n}_${i}`,`gato/${n}_${i}.png`)}
+  $('#bgoff').src='escena/room_off.webp';$('#bgon').src='escena/room_on.webp';
+  for(const n of ['try','ok'])for(let i=0;i<6;i++)mkIn($('#rbody'),rimgs,`${n}_${i}`,`personaje/${n}_${i}.webp`);
+  for(let i=0;i<8;i++)mkIn($('#rbody'),rimgs,`walk_${i}`,`personaje/walk_${i}.webp`);
+  for(const [n,k] of [['idle',6],['meow',4],['walk',8],['wave',8]])for(let i=0;i<k;i++)mkIn($('#rcat'),cimgs,`${n}_${i}`,`gato/${n}_${i}.webp`)}
 function rshow(k){if(k===rcur)return;if(rcur)rimgs[rcur].classList.remove('on');rimgs[k].classList.add('on');rcur=k}
 function cshow(k){if(k===ccur)return;if(ccur)cimgs[ccur].classList.remove('on');cimgs[k].classList.add('on');ccur=k}
 function meowSound(){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
@@ -1057,8 +1063,30 @@ else if(STEP==='game'){S.hat=true;soundOn=true;T=10;scene=5;loadGame();resetGame
 else if(STEP==='jump'){S.mode='jump';S.t0=0;S.hat=true}
 else if(STEP==='wave'){S.mode='wave';S.hat=true;soundOn=true;snowOn=true;snowAmt=1;setTimeout(()=>goto(4),200)}
 else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
-  if(S.mode!=='wait')return;audio();clickSound(true);$('#start').classList.add('hide');$('#mute').classList.add('show');
+  if(S.mode!=='wait'||$('#start').classList.contains('wait'))return;audio();clickSound(true);$('#start').classList.add('hide');$('#mute').classList.add('show');
   setTimeout(()=>{S.mode='walk';S.t0=T},350)})}
 if(STEP)$('#start').style.display='none';
+
+/* ============ carga de imágenes por escena ============ */
+const LIMG={},EXTRA={loadRoom:()=>{CURIMG.push($('#bgoff'),$('#bgon'))},loadDeliv:()=>{new Image().src='escena/calle_noche.webp'}};
+for(const n of ['loadRoom','buildActors','loadConf','loadGame','loadDeliv','loadRoof','loadBoss','loadHug']){const o=window[n];
+  window[n]=function(){if(LIMG[n]){if(CURIMG)CURIMG.push(...LIMG[n]);return}const prev=CURIMG;CURIMG=[];
+    try{return o.apply(this,arguments)}finally{if(EXTRA[n])EXTRA[n]();LIMG[n]=CURIMG;CURIMG=prev;if(prev)prev.push(...LIMG[n])}}}
+function imgsOf(ls){const all=[],prev=CURIMG;for(const l of ls){CURIMG=[];window[l]();all.push(...CURIMG)}CURIMG=prev;return all}
+const isDone=i=>i.complete||!i.getAttribute('src');
+function waitImgs(list,onp,max=40000){return new Promise(res=>{const t0=performance.now();(function tick(){const d=list.filter(isDone).length;onp&&onp(list.length?d/list.length:1);
+  if(d>=list.length||performance.now()-t0>max)res();else setTimeout(tick,120)})()})}
+async function showLoad(list){const L=$('#loader');let shown=false;const tm=setTimeout(()=>{L.classList.add('show');shown=true},150);
+  await waitImgs(list,f=>{$('#lbar').style.width=Math.round(f*100)+'%';$('#ltxt').textContent='Cargando la magia… '+Math.round(f*100)+'%'});
+  clearTimeout(tm);if(shown){await wait(250);L.classList.remove('show')}}
+const GATE={startRoom:['loadRoom'],startMem:['loadRoom','buildActors'],startConf:['loadConf','loadGame'],startGame:['loadGame'],startDeliv:['loadDeliv','loadRoof'],startRoof:['loadRoof'],startBoss:['loadBoss'],startHug:['loadHug','loadRoof']};
+let gating=false;
+if(!STEP)for(const [n,ls] of Object.entries(GATE)){const o=window[n];window[n]=async function(...a){if(gating)return;const list=imgsOf(ls);
+  if(list.some(i=>!isDone(i))){gating=true;try{await showLoad(list)}finally{gating=false}}return o.apply(this,a)}}
+// precarga: primero la intro (habilita Iniciar), después cada escena en orden
+(async()=>{const intro=ALLIMG.slice().concat([...document.images]);const b=$('#start .btn');
+  await waitImgs(intro,f=>{if(!STEP&&f<1)b.textContent='Cargando… '+Math.round(f*100)+'%'});
+  b.textContent='Iniciar';$('#start').classList.remove('wait');
+  for(const ls of [['loadRoom'],['buildActors'],['loadConf','loadGame'],['loadDeliv','loadRoof'],['loadBoss'],['loadHug']])await waitImgs(imgsOf(ls),null,60000)})();
 requestAnimationFrame(loop);
 </script></body></html>
