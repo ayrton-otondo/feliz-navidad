@@ -282,9 +282,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div id="start" class="wait"><div class="cv-sky"></div><div class="cv-snow"></div>
     <div class="cv-garland"><i style="--x:6%;--y:10px;--d:0s;--c:#ff5a5a"></i><i style="--x:16%;--y:22px;--d:0.4s;--c:#ffd34d"></i><i style="--x:27%;--y:30px;--d:0.8s;--c:#6fe08a"></i><i style="--x:38%;--y:35px;--d:0.2s;--c:#7fd4ff"></i><i style="--x:50%;--y:37px;--d:0.6s;--c:#ff9ad5"></i><i style="--x:62%;--y:35px;--d:1s;--c:#ffd34d"></i><i style="--x:73%;--y:30px;--d:0.3s;--c:#ff5a5a"></i><i style="--x:84%;--y:22px;--d:0.7s;--c:#6fe08a"></i><i style="--x:94%;--y:10px;--d:0.5s;--c:#7fd4ff"></i></div>
     <div class="cv-card"><div class="cv-bow"><span></span><span></span><em></em></div>
-      <div class="cv-pre">Una sorpresa navideña para</div><div class="cv-name">Valeria</div><div class="cv-sub">✦ con mucho cariño ✦</div></div>
+      <div class="cv-pre">Hay algo esperándote…</div><div class="cv-name">Valeria</div><div class="cv-sub">✦ ábrelo cuando estés lista ✦</div></div>
     <div class="cv-hill"></div>
-    <img class="cv-me" src="personaje/wave_0.webp" alt=""><img class="cv-cat" src="gato/idle_0.webp" alt=""><img class="cv-val" src="valeria/wave1.webp" alt="">
     <div class="cv-cta"><div class="btn">Iniciar ✨</div><small>🔊 Sube el volumen</small></div></div>
   <div id="bubble"><div id="row"><img id="port" src="personaje/head_plain.webp" alt=""><p id="txt"></p></div>
     <div id="nav"><button class="arr" id="prev" aria-label="Anterior">◀</button><div id="dots"></div><button class="arr" id="next" aria-label="Siguiente">▶</button></div></div>
@@ -1306,8 +1305,7 @@ else{S.mode='wait';S.x=startX();$('#start').addEventListener('pointerdown',()=>{
   if(S.mode!=='wait'||$('#start').classList.contains('wait'))return;audio();clickSound(true);$('#start').classList.add('hide');$('#mute').classList.add('show');
   setTimeout(()=>{S.mode='walk';S.t0=T},350)})}
 if(STEP)$('#start').style.display='none';
-else{let k=0;const me=$('.cv-me'),cat=$('.cv-cat'),W=[0,1,2,3,4,5,6,7].map(i=>`personaje/wave_${i}.webp`),C=[0,0,0,0,1,2,1,0,0,3,4,3].map(i=>`gato/idle_${i}.webp`);W.concat(C).forEach(u=>{new Image().src=u});
-  const cvT=setInterval(()=>{if($('#start').classList.contains('hide')){clearInterval(cvT);return}k++;me.src=W[k%8];if(k%2===0)cat.src=C[(k/2)%C.length]},140)}
+else{}
 
 
 /* ============ carga de imágenes por escena ============ */
