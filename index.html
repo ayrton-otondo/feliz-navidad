@@ -192,7 +192,16 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #game.show{display:block}
 #gcv{position:absolute;inset:0;width:100%;height:100%}
 #ghud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px 0 66px;font:800 22px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #2b2233;pointer-events:none}
-#gmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;font:800 20px "Baloo 2",sans-serif;background:rgba(10,14,40,.6);padding:0 12%;text-shadow:0 2px 0 #2b2233}
+#gmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;font:800 20px "Baloo 2",sans-serif;background:rgba(8,10,30,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:0 5%;text-shadow:0 2px 0 #2b2233}
+#gmsg .gcard{width:100%;max-width:360px;background:#fff8ec;color:#2b2233;border:4px solid #2b2233;border-radius:26px;box-shadow:0 8px 0 #2b2233,0 18px 40px #0008;padding:18px 16px 20px;text-shadow:none;animation:gpop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gpop{from{transform:scale(.6) translateY(30px);opacity:0}}
+#gmsg .gcard h2{font-size:27px;line-height:1.08;color:#2b2233;margin:0 0 4px}#gmsg .gcard h2 b{color:#d9483b}
+#gmsg .gcard .sub{font:700 16px/1.3 "Baloo 2",sans-serif;color:#6b5a70;margin:0 0 10px}
+#gmsg .gcard p{color:#4a3b4f;font-size:18px;margin:6px 0 14px}
+#gmsg .rows{display:flex;flex-direction:column;gap:7px;text-align:left;margin:10px 0 16px}
+#gmsg .row{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #2b2233;border-radius:14px;padding:6px 10px;font:700 15px/1.25 "Baloo 2",sans-serif;color:#2b2233}
+#gmsg .row i{font-style:normal;font-size:23px;width:32px;text-align:center;flex:none}#gmsg .row b{color:#d9483b}
+#gmsg .row.warn{background:#fff1c9}
 #gmsg.hide{display:none}
 #gmsg h2{margin:0;font-size:30px;line-height:1.1}
 #gmsg p{margin:0;font-weight:700;font-size:18px;line-height:1.35}
@@ -280,7 +289,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div id="game"><canvas id="gcv"></canvas>
     <div id="ghud"><span id="gscore">🛍️ 0/15</span><span id="glives">❤️❤️❤️</span></div>
     <div id="gcount"></div>
-    <div id="gmsg"></div>
+    <div id="gmsg" class="hide"></div>
   </div>
   <button id="go2">Continuar ▶</button>
   <button id="go4" class="ybtn">¡Jugar! 🎮</button>
@@ -470,7 +479,7 @@ function portrait(){
   else{port.classList.toggle('talk',talking)}
 }
 let last=performance.now();
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T+=dt;frame(dt);drawFx(dt);requestAnimationFrame(loop)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T+=dt;try{frame(dt);drawFx(dt)}catch(e){console.error(e)}}
 
 /* ============ diálogo manual (una frase por página, con flechas) ============ */
 const bubble=$('#bubble'),txt=$('#txt'),prev=$('#prev'),next=$('#next'),dotsEl=$('#dots');
@@ -610,7 +619,7 @@ function loadConf(){if(CONF.ok)return;CONF.ok=true;
   CONF.cur='front_hat_scarf';CONF[CONF.cur].classList.add('on')}
 function confFrame(){if(!CONF.ok)return;
   // un gesto por frase: tímido, apenado y pícaro (se repite mientras esté en esa frase)
-  const G=[['timido',[0,1,2,1,3,4,5,1]],['apenado',[0,1,0,1,2,2,3,4,5,5]],['picaro',[0,1,0,1,2,3,3,4,5,5]]][Math.min(2,page)];
+  const G=[['timido',[0,1,2,1,3,4,5,1]],['apenado',[0,1,0,1,2,2,3,4,5,5]],['picaro',[0,1,0,1,2,3,3,4,5,5]]][Math.max(0,Math.min(2,page|0))];
   const k=G[0]+'_'+G[1][md(Math.floor(T*2.6),G[1].length)];
   if(k!==CONF.cur){CONF[CONF.cur].classList.remove('on');CONF[k].classList.add('on');CONF.cur=k}
   const br=Math.sin(T*2.4);$('#confwho').style.transform=`translateX(-50%) translateY(${S.talking?-Math.abs(Math.sin(T*9))*3:0}px) scale(${1-br*.006},${1+br*.012})`}
@@ -653,12 +662,12 @@ function resetGame(){Object.assign(GM,{lane:0,px:0,jt:-1,objs:[],side:[],pops:[]
   GM.walls=[];for(const s of [-1,1])for(let z=-2+(s>0?WZ/2:0);z<75;z+=WZ)GM.walls.push({z,s,k:Math.floor(Math.random()*4)});
   for(let z=1;z<31;z+=3.4)for(const s of [-1,1])GM.side.push({z:z+(s>0?1.7:0),s,k:Math.floor(Math.random()*6)});hud()}
 function hud(){$('#gscore').textContent=`🛍️ ${GM.got}/${GOAL}`;$('#glives').textContent='❤️'.repeat(GM.lives)+'🤍'.repeat(3-GM.lives)}
-function gMsg(html){const m=$('#gmsg');m.style.background='';m.innerHTML=html;m.classList.remove('hide')}
+function gMsg(html){const m=$('#gmsg');m.style.background='';m.innerHTML=html.includes('<h2>')?`<div class="gcard">${html}</div>`:html;m.classList.remove('hide')}
 function startGameMsg(){scene=4;startGame()}
 function startGame(){musicTo('race');
   if(scene!==4||busy)return;clickSound(true);scene=5;loadGame();resetGame();
   bubble.classList.remove('show');$('#go4').classList.remove('show');$('#game').classList.add('show');
-  gMsg(`<h2>🛍️ ¡Atrapa el maquillaje y la ropa!</h2><p>Desliza ⬅️ ➡️ para cambiar de carril<br>y ⬆️ para saltar los obstáculos.</p><p>Revienta <b>${GOAL}</b> globitos de maquillaje y ropa 💄👗👠👜<br>Salta conos, turriles, barreras y charcos ⬆️<br>y esquiva el micro y el carrito de cuñapés ⬅️➡️<br><b>¡Ojo!</b> Se pone más rápido y el micro cambia de carril 🚌</p><button class="ybtn" id="gplay">¡Empezar!</button>`);
+  gMsg(`<h2>🛍️ ¡Atrapa el <b>maquillaje</b> y la <b>ropa</b>!</h2><div class="sub">Corre por Santa Cruz y junta tus regalos</div><div class="rows"><div class="row"><i>↔️</i><span>Desliza o toca a los lados para <b>cambiar de carril</b></span></div><div class="row"><i>⬆️</i><span>Desliza arriba o toca al centro para <b>saltar</b> conos, turriles y charcos</span></div><div class="row"><i>🚌</i><span>El micro y el carrito <b>no se saltan</b>: ¡esquívalos!</span></div><div class="row"><i>🎈</i><span>Revienta <b>${GOAL} globitos</b> para ganar</span></div><div class="row warn"><i>⚡</i><span>¡Se pone más rápido y el micro <b>cambia de carril</b>!</span></div></div><button class="ybtn" id="gplay">¡Empezar!</button>`);
   $('#gplay').addEventListener('pointerdown',e=>{e.stopPropagation();countdown()})}
 async function countdown(){
   musicTo('race');clickSound(true);$('#gmsg').classList.add('hide');resetGame();const c=$('#gcount');c.style.display='flex';
@@ -793,7 +802,7 @@ function startRoof(){musicTo('epic');scene=7;busy=false;loadRoof();resetRoof();R
   $('#deliv').classList.remove('show');$('#app').classList.remove('deliv');$('#game').classList.add('show');snowOn=true;
   const f=$('#flash');f.style.transition='opacity .6s';f.style.opacity=0}
 function roofIntro(){
-  gMsg(`<h2>🎅 ¡Por los techos!</h2><p><b>Toca</b> la pantalla para saltar<br>(mantén para saltar más alto).<br>✨ ¡Toca otra vez en el aire para un <b>doble salto</b>!</p><p>No caigas entre las casas, esquiva conos y turriles<br>y junta los globitos 🎁. ¡Llega a la chimenea!</p><button class="ybtn" id="rplay">¡Vamos!</button>`);
+  gMsg(`<h2>🎅 ¡Por los <b>techos</b>!</h2><div class="sub">Lleva el regalo saltando de casa en casa</div><div class="rows"><div class="row"><i>👆</i><span><b>Toca</b> para saltar (mantén para saltar más alto)</span></div><div class="row"><i>✨</i><span>Toca otra vez en el aire: <b>doble salto</b></span></div><div class="row"><i>🏠</i><span>No caigas entre las casas</span></div><div class="row"><i>🚧</i><span>Salta los conos y turriles</span></div><div class="row warn"><i>🏁</i><span>Junta globitos y llega a la <b>chimenea</b></span></div></div><button class="ybtn" id="rplay">¡Vamos!</button>`);
   $('#rplay').addEventListener('pointerdown',e=>{e.stopPropagation();rCountdown()})}
 async function rCountdown(){clickSound(true);$('#gmsg').classList.add('hide');resetRoof();const c=$('#gcount');c.style.display='flex';
   for(const n of ['3','2','1','¡Ya!']){c.textContent=n;if(ac&&!muted)tone(n==='¡Ya!'?880:520,ac.currentTime,.18,'square',.08);await wait(600)}
@@ -873,7 +882,7 @@ function bSlash(){if(scene!==8||!BS.run||BS.phase!=='fight'||BS.atkCd>0)return;B
 function bThrow(){if(scene!==8||!BS.run||BS.phase!=='fight'||BS.thCd>0||BS.ammo<=0)return;BS.ammo--;BS.thCd=.5;BS.thT=.42;BS.shotDone=0;rbHud();if(ac&&!muted)tone(520,ac.currentTime,.12,'triangle',.07)}
 function bNum(u,v,txt,col){BS.nums.push({u,v,txt,col,t:0})}
 function startBoss(){musicTo('tense');scene=8;busy=false;loadBoss();resetBoss();snowOn=true;$('#game').classList.add('show');bCtl(false);
-  gMsg(`<h2>😈 ¡El Ladrón de la Navidad!</h2><p>No nos deja pasar… ¡hay que vencerlo!</p><p>◀ ▶ moverte &nbsp; ⬆️ saltar<br>⚔️ <b>espada</b> (de cerca) &nbsp; ❄️ <b>bolas de nieve</b> (de lejos)</p><p><small>Cuidado con sus golpes y su pisotón: ¡salta! Él es más duro que tú 💪</small></p><button class="ybtn" id="bplay">¡A pelear!</button>`);
+  gMsg(`<h2>😈 ¡El <b>Ladrón</b> de la Navidad!</h2><div class="sub">No nos deja pasar… ¡hay que vencerlo!</div><div class="rows"><div class="row"><i>◀▶</i><span>Moverte &nbsp;·&nbsp; ⬆️ saltar</span></div><div class="row"><i>⚔️</i><span><b>Espada</b>: golpea fuerte de cerca</span></div><div class="row"><i>❄️</i><span><b>Bolas de nieve</b>: de lejos, y lo hacen retroceder</span></div><div class="row warn"><i>❗</i><span>Cuando veas <b>“!”</b> ¡aléjate! Y salta su pisotón</span></div><div class="row"><i>💪</i><span>Él es más duro que tú: ¡no te rindas!</span></div></div><button class="ybtn" id="bplay">¡A pelear!</button>`);
   $('#bplay').addEventListener('pointerdown',e=>{e.stopPropagation();bCountdown()})}
 function bCtl(on){let el=$('#bctl');if(!el){el=document.createElement('div');el.id='bctl';
     el.innerHTML='<div class="bl"><button data-k="l">◀</button><button data-k="r">▶</button></div><div class="br"><button data-k="a">⚔️</button><button data-k="s">❄️</button><button data-k="j">⬆️</button></div>';
