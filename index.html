@@ -1231,8 +1231,8 @@ function rvOpen(){const pt=rvBoxPt(.74);$('#reveal').classList.add('lidoff');
   ['#rv-back','#rv-front'].forEach(q=>rvA($(q),[{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-40%) scale(.92)',opacity:1,offset:.4},{transform:'translate(-50%,10%) scale(.8)',opacity:0}],{duration:1400,delay:1500,easing:'ease-in'}));
   setTimeout(()=>{victory();rvBurst(60,{x:R.width/2,y:yE,w:R.width*.7},2.6,620);rvSpark(14);
     card._float=card.animate([{transform:`translate(-50%,calc(${yE-R.height/2}px - 50%)) rotate(-1deg)`},{transform:`translate(-50%,calc(${yE-R.height/2-8}px - 50%)) rotate(1deg)`},{transform:`translate(-50%,calc(${yE-R.height/2}px - 50%)) rotate(-1deg)`}],{duration:3200,iterations:Infinity,easing:'ease-in-out'});
-    card.querySelector('.shine').animate([{transform:'translateX(-120%)'},{transform:'translateX(120%)'}],{duration:1100,iterations:Infinity,iterationStart:0,delay:200,endDelay:2400,easing:'ease-in-out'});
-    RV.sp=setInterval(()=>{if($('#reveal').classList.contains('show'))rvSpark(3);else clearInterval(RV.sp)},700)},1950);
+    card.querySelector('.shine').animate([{transform:'translateX(-120%)'},{transform:'translateX(120%)',offset:.16,easing:'ease-in-out'},{transform:'translateX(120%)'}],{duration:7000,iterations:Infinity,delay:400});
+    RV.sp=setInterval(()=>{if($('#reveal').classList.contains('show'))rvSpark(2);else clearInterval(RV.sp)},1800)},1950);
   setTimeout(()=>{$('#reveal').classList.add('end');musicTo('carol')},3600)}
 $('#rv-again').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);location.href=location.pathname});
 if(STEP==='bare'){S.mode='bare';S.started=1;S.x=0;intro()}
