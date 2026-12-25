@@ -511,7 +511,14 @@ function gBubble(c,x,y,r,img){
   c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.ellipse(x-r*.42,y-r*.45,r*.18,r*.09,-.7,0,7);c.fill()}
 function gDraw(){const G=gGeo(),{W,H,hy,cxm,by,LW,X,Y}=G,c=gx;
   c.fillStyle='#10132e';c.fillRect(0,0,W,H);
-  if(J.bg.complete)c.drawImage(J.bg,G.dx,G.dy,G.dw,G.dh);
+  if(J.bg.complete){c.drawImage(J.bg,G.dx,G.dy,G.dw,G.dh);
+    // avance: los costados se acercan en bucle (zoom hacia el punto de fuga), el centro queda nítido
+    if(!J.oc)J.oc=document.createElement('canvas');const oc=J.oc;if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H}
+    const o=oc.getContext('2d'),ZK=1.16,u=(GM.dist*.07)%1,vx=cxm,vy=hy;o.clearRect(0,0,W,H);
+    const lay=(sc,al)=>{o.globalAlpha=al;o.drawImage(J.bg,vx+(G.dx-vx)*sc,vy+(G.dy-vy)*sc,G.dw*sc,G.dh*sc)};
+    lay(Math.pow(ZK,u+1),1);lay(Math.pow(ZK,u),u*u*(3-2*u));o.globalAlpha=1;
+    o.globalCompositeOperation='destination-in';const m=o.createRadialGradient(vx,vy,W*.12,vx,vy,W*.5);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');
+    o.fillStyle=m;o.fillRect(0,0,W,H);const m2=o.createLinearGradient(0,vy-H*.3,0,vy-H*.12);m2.addColorStop(0,'rgba(0,0,0,0)');m2.addColorStop(1,'rgba(0,0,0,1)');o.fillStyle=m2;o.fillRect(0,0,W,H);o.globalCompositeOperation='source-over';c.drawImage(oc,0,0)}
   // líneas de carril que avanzan
   c.strokeStyle='rgba(255,236,190,.55)';c.lineCap='round';
   for(const l of [-.5,.5])for(let z=-(GM.dist%3);z<30;z+=3){const z2=z+1.2;c.lineWidth=Math.max(1,W*.012*proj(z));c.beginPath();c.moveTo(X(l,z),Y(z));c.lineTo(X(l,z2),Y(z2));c.stroke()}
