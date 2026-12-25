@@ -893,7 +893,9 @@ function bWin(){burst(90);if(ac&&!muted){const t=ac.currentTime;[523,659,784,104
   $('#bnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);startHug()})},1200)}
 /* ============ escena 9: el abrazo ============ */
 const HG={};
-function loadHug(){if(HG.ok)return;HG.ok=true;HG.bg=gl('escena/acantilado.jpg');HG.her=gl('escena/abrazo_ella.png');HG.f=Array.from({length:6},(_,i)=>gl(`escena/abrazo_${i}.png`))}
+function loadHug(){if(HG.ok)return;HG.ok=true;HG.bg=gl('escena/acantilado.jpg');HG.her=gl('escena/abrazo_ella.png');HG.f=Array.from({length:6},(_,i)=>gl(`escena/abrazo_${i}.png`));HG.g=Array.from({length:8},(_,i)=>gl(`escena/entrega_${i}.png`))}
+function hBubble(c,txt,bx,by,k){c.save();c.font=`800 ${24*k}px "Baloo 2",sans-serif`;const tw=c.measureText(txt).width;bx=Math.min(Math.max(bx,tw/2+20*k),gx.canvas.width-tw/2-20*k);c.fillStyle='#fff';c.strokeStyle='#2b2233';c.lineWidth=3*k;c.beginPath();c.roundRect(bx-tw/2-14*k,by-26*k,tw+28*k,44*k,18*k);c.fill();c.stroke();c.textAlign='center';c.fillStyle='#2b2233';c.fillText(txt,bx,by+4*k);c.restore()}
+function startGift(){clickSound(true);$('#gmsg').classList.add('hide');HG.ph='gift';HG.t=0;HG.gbtn=0;HG.spk=0}
 function startHug(){scene=9;busy=false;loadHug();loadRoof();Object.assign(HG,{ph:'walk',x:-.1,t:0,hearts:0,btn:0});snowOn=true;
   $('#gmsg').classList.add('hide');bCtl(false);$('#ghud').style.visibility='hidden';const fl=$('#flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),350)}
 const HX=.38,HGND=.675,HPF=.2,HT=[.55,.7,1.1,1.8,1.1];
@@ -905,6 +907,13 @@ function hugFrame(dt){if(!gx||!HG.bg)return;gSize();const W=GW,H=GH,c=gx,im=HG.b
     const f=RF.runF[Math.floor(HG.x*40)%4],px=X(HG.x),py=ay-Math.abs(Math.sin(HG.x*40*Math.PI/2))*S*.03;
     const kf=S/479;if(f&&f.complete)c.drawImage(f,px-410*kf,py-700*kf,820*kf,720*kf);
     if(HG.x>=HX){HG.ph='hug';HG.t=0}}
+  else if(HG.ph==='gift'){const GT=[.9,1.0,1.0,1.3,1.3,1.1,1.3];let a=0,i=0;while(i<7&&HG.t>=a+GT[i]){a+=GT[i];i++}
+    const fade=Math.min(1,(HG.t-a)/.18);const prev=i>0?HG.g[i-1]:HG.f[5];if(fade<1)pair(prev,1-fade);pair(HG.g[i],fade);
+    if(i===3&&!HG.spk){HG.spk=1;if(ac&&!muted){const t=ac.currentTime;[1046,1318,1568].forEach((f,j)=>bell(f,t+j*.09,1,.12))}}
+    if(i>=3&&i<=5)hBubble(c,'¡Tengo un regalo para ti! 🎁',ax+S*.2,ay-S*1.45,k);
+    if(i>=6)for(let j=0;j<5;j++){const tt=(HG.t*0.5+j*.2)%1;c.save();c.globalAlpha=1-tt;c.font=`${(18+j*3)*k}px sans-serif`;c.textAlign='center';c.fillText(j%2?'✨':'💗',ax+S*(.35+.3*Math.sin(j*1.7+HG.t)),ay-S*(.9+tt*.6));c.restore()}
+    if(i===7&&HG.t>a+.8&&!HG.gbtn){HG.gbtn=1;gMsg(`<div style="margin-top:auto;margin-bottom:12%"><button class="ybtn" id="gopen">Ábrelo 🎁</button></div>`);$('#gmsg').style.background='none';
+      $('#gopen').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);const t=$('#toast');t.innerHTML='Aquí se abre <b>tu regalo</b> 🎁<br><small>(dime qué hay dentro)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)})}}
   else{let a=0,i=0;while(i<5&&HG.t>=a+HT[i]){a+=HT[i];i++}
     const fade=Math.min(1,(HG.t-a)/.18);if(i>0&&fade<1)pair(HG.f[i-1],1-fade);pair(HG.f[i],i>0?fade:1);
     if(i>=3&&!HG.hearts){HG.hearts=1;burst(26,{x:ax/Math.min(2,devicePixelRatio||1)+S*.3/Math.min(2,devicePixelRatio||1),y:(ay-S*1.05)/Math.min(2,devicePixelRatio||1)});if(ac&&!muted){const t=ac.currentTime;[784,988,1175,1568].forEach((f,j)=>bell(f,t+j*.12,1.2,.12))}}
@@ -913,7 +922,7 @@ function hugFrame(dt){if(!gx||!HG.bg)return;gSize();const W=GW,H=GH,c=gx,im=HG.b
       c.fillStyle='#fff';c.strokeStyle='#2b2233';c.lineWidth=3*k;c.beginPath();c.roundRect(bx-tw/2-14*k,by-26*k,tw+28*k,44*k,18*k);c.fill();c.stroke();
       c.beginPath();c.moveTo(bx-30*k,by+18*k);c.lineTo(bx-44*k,by+34*k);c.lineTo(bx-14*k,by+18*k);c.fill();c.textAlign='center';c.fillStyle='#2b2233';c.fillText(txt,bx,by+4*k);c.restore();
       if(!HG.btn){HG.btn=1;setTimeout(()=>{gMsg(`<div style="margin-top:auto;margin-bottom:12%"><button class="ybtn" id="hnext">Continuar ▶</button></div>`);$('#gmsg').style.background='none';
-        $('#hnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);const t=$('#toast');t.innerHTML='Ahora le entrego <b>su regalo</b> 🎁<br><small>(falta la hoja de la entrega)</small>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)})},700)}}}
+        $('#hnext').addEventListener('pointerdown',e=>{e.stopPropagation();startGift()})},700)}}}
 }
 let memT0=0;const MEMS={};
 const MSETS=[{el:'#aP0',pre:'s',seq:[[0,1.7],[1,1.3],[2,1.5],[3,1.4],[4,1.3],[5,1.5]]},
@@ -1029,7 +1038,7 @@ else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app')
   else if(ph==='plug'){helped=true;$('#bgon').style.transition='none';R.mode='plug';R.t0=10-kk;if(kk>1.1)R.lit=true,$('#bgon').style.opacity=1,$('#treeglow').classList.add('on')}
   else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.42;catIn=true;goto(+params.get('p')||4)}}
 else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=false;scene=3;buildActors();$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
-else if(STEP==='hug'){S.hat=true;soundOn=true;T=10;$('#game').classList.add('show');startHug();if(params.get('t')){const n=+params.get('t');gSize();for(let i=0;i<n*30;i++){T+=1/30;hugFrame(1/30)}}}
+else if(STEP==='hug'){S.hat=true;soundOn=true;T=10;$('#game').classList.add('show');startHug();if(params.get('gift')){HG.ph='gift';HG.t=0}if(params.get('t')){const n=+params.get('t');gSize();for(let i=0;i<n*30;i++){T+=1/30;hugFrame(1/30)}}}
 else if(STEP==='boss'){S.hat=true;soundOn=true;T=10;startBoss();if(params.get('sim')!==null){$('#gmsg').classList.add('hide');resetBoss();BS.run=true;gSize();if(params.get('vhp'))BS.vhp=+params.get('vhp');const n=+params.get('sim')||0,au=params.get('auto');let ht=0;
   for(let i=0;i<n*30;i++){if(au&&BS.phase==='fight'){const d=BS.vu-BS.pu;BS.mvR=0;BS.mvL=0;const danger=BS.vst==='wind'||BS.vst==='swing';
       const risky=(BS.vst==='wind'&&BS.vt>.3)||BS.vst==='swing';if(risky&&Math.abs(d)<.19){if(d>0)BS.mvL=1;else BS.mvR=1}else if(Math.abs(d)>.12){if(d>0)BS.mvR=1;else BS.mvL=1}else{BS.face=Math.sign(d)||1;bSlash()}
