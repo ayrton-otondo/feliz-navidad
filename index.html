@@ -620,9 +620,9 @@ function loadRoof(){if(RF.ok)return;RF.ok=true;loadGame();
   RF.runF=Array.from({length:8},(_,i)=>gl(`personaje/runsack_${i}.png`));RF.jump=Array.from({length:6},(_,i)=>gl(`personaje/jump_${i}.png`));RF.jup=gl('personaje/pack_4.png');RF.jdn=gl('personaje/pack_5.png')}
 function buildRoof(){const r=rRand(7),B=[],HZ=[],IT=[];let x=-.3,y=.66;
   B.push({x,w:1.25,y,k:0});x+=1.25;
-  for(let i=0;i<13;i++){const gap=.11+r()*.1;x+=gap;
+  for(let i=0;i<13;i++){const big=i%4===2,gap=big?.3+r()*.04:.11+r()*.1;x+=gap;
     // arco de globitos sobre el hueco
-    for(let j=0;j<3;j++)IT.push({x:x-gap+gap*(j+.5)/3,y:y-.13-Math.sin(Math.PI*(j+.5)/3)*.06,e:Math.floor(r()*11)});
+    for(let j=0;j<3;j++)IT.push({x:x-gap+gap*(j+.5)/3,y:y-(big?.22:.13)-Math.sin(Math.PI*(j+.5)/3)*.06,e:Math.floor(r()*11)});
     const ny=Math.max(.56,Math.min(.74,y+(r()-.5)*.14)),w=.55+r()*.3;y=ny;B.push({x,w,y,k:Math.floor(r()*4)});
     if(i>1&&w>.68&&r()<.75)HZ.push({x:x+w*(.3+r()*.08),y,k:[2,3,4][Math.floor(r()*3)]});
     else IT.push({x:x+w*.5,y:y-.06,e:Math.floor(r()*11)});
@@ -632,18 +632,21 @@ function buildRoof(){const r=rRand(7),B=[],HZ=[],IT=[];let x=-.3,y=.66;
 function resetRoof(){buildRoof();Object.assign(RF,{px:0,py:.66,vy:0,ground:true,hold:0,coy:0,lives:3,inv:0,got:0,run:false,cam:-.3,lastSafe:0,done:false});rHud()}
 function rHud(){$('#gscore').textContent=`🎁 ${RF.got}`;$('#glives').textContent='❤️'.repeat(RF.lives)+'🤍'.repeat(3-RF.lives)}
 function rJump(down){if(scene!==7||!RF.run)return;
-  if(down){if(RF.ground||RF.coy>0){RF.vy=-1.18;RF.ground=false;RF.coy=0;RF.hold=.26;
+  if(down&&!(RF.ground||RF.coy>0)&&!RF.air){RF.air=1;RF.vy=-1.0;RF.hold=.2;dJumpFx((RF.px-RF.cam)*GW,RF.py*GH);return}
+  if(down){if(RF.ground||RF.coy>0){RF.vy=-1.18;RF.ground=false;RF.coy=0;RF.hold=.26;RF.air=0;
     if(ac&&!muted){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(820,t+.14);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+.21)}}}
   else RF.hold=0}
 function startRoof(){scene=7;busy=false;loadRoof();resetRoof();RF.py=-.2;RF.vy=0;RF.ground=false;RF.intro=true;
   $('#deliv').classList.remove('show');$('#app').classList.remove('deliv');$('#game').classList.add('show');snowOn=true;
   const f=$('#flash');f.style.transition='opacity .6s';f.style.opacity=0}
 function roofIntro(){
-  gMsg(`<h2>🎅 ¡Por los techos!</h2><p><b>Toca</b> la pantalla para saltar<br>(mantén para saltar más alto).</p><p>No caigas entre las casas, esquiva conos y turriles<br>y junta los globitos 🎁. ¡Llega a la chimenea!</p><button class="ybtn" id="rplay">¡Vamos!</button>`);
+  gMsg(`<h2>🎅 ¡Por los techos!</h2><p><b>Toca</b> la pantalla para saltar<br>(mantén para saltar más alto).<br>✨ ¡Toca otra vez en el aire para un <b>doble salto</b>!</p><p>No caigas entre las casas, esquiva conos y turriles<br>y junta los globitos 🎁. ¡Llega a la chimenea!</p><button class="ybtn" id="rplay">¡Vamos!</button>`);
   $('#rplay').addEventListener('pointerdown',e=>{e.stopPropagation();rCountdown()})}
 async function rCountdown(){clickSound(true);$('#gmsg').classList.add('hide');resetRoof();const c=$('#gcount');c.style.display='flex';
   for(const n of ['3','2','1','¡Ya!']){c.textContent=n;if(ac&&!muted)tone(n==='¡Ya!'?880:520,ac.currentTime,.18,'square',.08);await wait(600)}
   c.style.display='none';RF.run=true}
+function dJumpFx(x,y){const d=Math.min(2,devicePixelRatio||1);burst(14,{x:x/d,y:y/d});
+  if(ac&&!muted){const t=ac.currentTime;bell(1318,t,.25,.07);bell(1760,t+.05,.25,.06)}}
 function rBuildingAt(x){for(const b of RF.B)if(x>=b.x&&x<=b.x+b.w)return b;return null}
 function roofFrame(dt){if(!gx||!RF.B)return;gSize();
   if(RF.intro){RF.vy+=3.1*dt;RF.py+=RF.vy*dt;if(RF.py>=RF.B[0].y){RF.py=RF.B[0].y;RF.vy=0;RF.ground=true;RF.intro=false;burst(30,{x:(RF.px-RF.cam)*GW/(devicePixelRatio>1?Math.min(2,devicePixelRatio):1),y:RF.py*GH/(devicePixelRatio>1?Math.min(2,devicePixelRatio):1)});
@@ -652,7 +655,7 @@ function roofFrame(dt){if(!gx||!RF.B)return;gSize();
     RF.px+=vx*dt;if(RF.inv>0)RF.inv-=dt;
     const py0=RF.py;RF.vy+=G*(RF.hold>0&&RF.vy<0?.5:1)*dt;if(RF.hold>0)RF.hold-=dt;RF.py+=RF.vy*dt;
     const b=rBuildingAt(RF.px);
-    if(b&&RF.vy>=0&&py0<=b.y+.004&&RF.py>=b.y){RF.py=b.y;RF.vy=0;RF.ground=true;RF.lastSafe=b.x+.06}
+    if(b&&RF.vy>=0&&py0<=b.y+.004&&RF.py>=b.y){RF.py=b.y;RF.vy=0;RF.ground=true;RF.air=0;RF.lastSafe=b.x+.06}
     else if(b&&RF.py>b.y+.012&&RF.px-b.x<.03){RF.px=b.x-.002;RF.ground=false}
     else if(!b||RF.py<b.y-.001){if(RF.ground){RF.ground=false;RF.coy=.1}}
     if(RF.coy>0)RF.coy-=dt;
@@ -684,9 +687,9 @@ function rDraw(){const W=GW,H=GH,c=gx,cam=RF.cam;
   for(const it of RF.IT)if(!it.got){const sx=(it.x-cam)*W;if(sx<-50||sx>W+50)continue;gBubble(c,sx,it.y*H+Math.sin(T*4+it.x*20)*H*.006,W*.045,J.item[it.e])}
   // personaje
   if(!(RF.inv>0&&Math.floor(T*14)%2)){let im;
-    if(!RF.ground)im=RF.vy<0?RF.jup:RF.jdn;else im=RF.runF[RF.run?Math.floor(RF.px*40)%8:0];
+    if(!RF.ground)im=RF.vy<0?RF.jup:RF.jdn;else im=RF.runF[RF.run?Math.floor(RF.px*27)%4:0];
     const S=H*.255,Sw=S*820/720,sx=(RF.px-cam)*W;c.fillStyle='#0004';if(RF.ground){c.beginPath();c.ellipse(sx,RF.py*H,Sw*.18,H*.008,0,0,7);c.fill()}
-    if(im&&im.complete)c.drawImage(im,sx-Sw/2,RF.py*H-S*700/720,Sw,S)}
+    const bob=RF.ground&&RF.run?-Math.abs(Math.sin(RF.px*27*Math.PI/2))*H*.006:0;if(im&&im.complete)c.drawImage(im,sx-Sw/2,RF.py*H-S*700/720+bob,Sw,S)}
   for(const p of GM.pops){const k=p.t/.5;c.globalAlpha=1-k;c.strokeStyle='#fff';c.lineWidth=Math.max(1,p.r*.08);c.beginPath();c.arc(p.x,p.y,p.r*(1+k*.8),0,7);c.stroke();c.globalAlpha=1}
   // progreso
   const pr=Math.max(0,Math.min(1,RF.px/RF.goal.x));c.fillStyle='rgba(255,255,255,.25)';c.fillRect(W*.2,H*.075,W*.6,H*.008);c.fillStyle='#ffd34d';c.fillRect(W*.2,H*.075,W*.6*pr,H*.008)}
@@ -705,10 +708,11 @@ function bRect(){const W=GW,H=GH,im=BS.bg,iw=im.naturalWidth||1512,ih=im.natural
 function resetBoss(){Object.assign(BS,{pu:.06,pv:.632,vy:0,ground:true,hold:0,lives:3,inv:0,run:false,vu:.52,vph:0,vt:0,balls:[],broken:false,phase:'fight',ft:0,vfall:0,pieces:[],shake:0});rbHud()}
 function rbHud(){$('#gscore').textContent='🔔';$('#glives').textContent='❤️'.repeat(BS.lives)+'🤍'.repeat(3-BS.lives)}
 function bJump(down){if(scene!==8||!BS.run||BS.phase!=='fight')return;
-  if(down){if(BS.ground){BS.vy=-1.2;BS.ground=false;BS.hold=.28;if(ac&&!muted){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(820,t+.14);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+.21)}}}
+  if(down&&!BS.ground&&!BS.air){BS.air=1;BS.vy=-1.0;BS.hold=.2;const R=bRect();dJumpFx(R.dx+BS.pu*R.dw,R.dy+BS.pv*R.dh);return}
+  if(down){if(BS.ground){BS.vy=-1.2;BS.ground=false;BS.hold=.28;BS.air=0;if(ac&&!muted){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(820,t+.14);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+.21)}}}
   else BS.hold=0}
 function startBoss(){scene=8;busy=false;loadBoss();resetBoss();snowOn=true;$('#game').classList.add('show');
-  gMsg(`<h2>😈 ¡El Ladrón de la Navidad!</h2><p>Este gruñón no nos deja pasar…<br>Salta sus bolas de nieve ⚪ y <b>sáltale por encima</b>.</p><p>Toca la <b>campana</b> 🔔 al final del puente para ganar.<br>(Mantén el dedo para saltar más alto)</p><button class="ybtn" id="bplay">¡A pelear!</button>`);
+  gMsg(`<h2>😈 ¡El Ladrón de la Navidad!</h2><p>Este gruñón no nos deja pasar…<br>Salta sus bolas de nieve ⚪ y <b>sáltale por encima</b>.</p><p>Toca la <b>campana</b> 🔔 al final del puente para ganar.<br>(Mantén el dedo para saltar más alto,<br>y toca otra vez en el aire para un <b>doble salto</b> ✨)</p><button class="ybtn" id="bplay">¡A pelear!</button>`);
   $('#bplay').addEventListener('pointerdown',e=>{e.stopPropagation();bCountdown()})}
 async function bCountdown(){clickSound(true);$('#gmsg').classList.add('hide');resetBoss();const c=$('#gcount');c.style.display='flex';
   for(const n of ['3','2','1','¡Ya!']){c.textContent=n;if(ac&&!muted)tone(n==='¡Ya!'?880:520,ac.currentTime,.18,'square',.08);await wait(600)}
@@ -719,7 +723,7 @@ function bossFrame(dt){if(!gx||!BS.bg)return;gSize();const R=bRect(),asp=R.dh/R.
     if(BS.inv>0)BS.inv-=dt;
     BS.pu+=.11*dt;
     const v0=BS.pv;BS.vy+=3.1*(BS.hold>0&&BS.vy<0?.48:1)*dt;if(BS.hold>0)BS.hold-=dt;BS.pv+=BS.vy*dt;const gv=bGround(BS.pu);
-    if(BS.vy>=0&&BS.pv>=gv){BS.pv=gv;BS.vy=0;BS.ground=true}else if(BS.pv<gv-.002)BS.ground=false;
+    if(BS.vy>=0&&BS.pv>=gv){BS.pv=gv;BS.vy=0;BS.ground=true;BS.air=0}else if(BS.pv<gv-.002)BS.ground=false;
     // villano: reír, pisotón, preparar, lanzar
     BS.vt+=dt;const D=[1.1,.45,.6,.35];if(BS.vt>D[BS.vph]){BS.vt=0;BS.vph=(BS.vph+1)%4;
       if(BS.vph===2&&ac&&!muted)tone(220,ac.currentTime,.15,'triangle',.06);
@@ -761,7 +765,7 @@ function bDraw(R){const W=GW,H=GH,c=gx,X=u=>R.dx+u*R.dw,Y=v=>R.dy+v*R.dh;
   for(const b of BS.balls){const r=b.r*R.dw;c.save();c.translate(X(b.u),Y(bGround(b.u))-r);c.rotate(b.rot);c.fillStyle='#f4f8ff';c.strokeStyle='#4a5a7a';c.lineWidth=2;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.stroke();c.fillStyle='#cfdcf3';c.beginPath();c.arc(r*.3,r*.2,r*.35,0,7);c.fill();c.restore()}
   // personaje
   if(!(BS.inv>0&&Math.floor(T*14)%2)){const S=R.dh*.17/480*720,Sw=S*820/720;let im;
-    if(!BS.ground)im=BS.vy<0?RF.jup:RF.jdn;else if(BS.won)im=RF.jump[5];else im=RF.runF[(BS.run||BS.phase!=='fight')?Math.floor(BS.pu*90)%8:0];
+    if(!BS.ground)im=BS.vy<0?RF.jup:RF.jdn;else if(BS.won)im=RF.jump[5];else im=RF.runF[(BS.run||BS.phase!=='fight')?Math.floor(BS.pu*90)%4:0];
     if(im&&im.complete)c.drawImage(im,X(BS.pu)-Sw/2,Y(BS.pv)-S*700/720,Sw,S)}
   c.restore()}
 function bLose(){BS.run=false;setTimeout(()=>{gMsg(`<h2>¡Uy! 😅</h2><p>El gruñón nos ganó esta vez…<br>¡Otra vez, que sí podemos!</p><button class="ybtn" id="bretry">Reintentar</button>`);
@@ -884,7 +888,7 @@ else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app')
   else if(ph==='cat'){helped=true;R.lit=true;$('#bgon').style.transition='none';$('#bgon').style.opacity=1;$('#treeglow').classList.add('on');R.mode='happy';R.x=RPLUG;R.cat=params.get('c')||'walk';R.ct0=10-kk;R.cx=-.3+.72*Math.min(1,kk/3.2);if(R.cat!=='walk')R.cx=.42;catIn=true;goto(+params.get('p')||4)}}
 else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=false;scene=3;buildActors();$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
 else if(STEP==='boss'){S.hat=true;soundOn=true;T=10;startBoss();if(params.get('u')!==null){$('#gmsg').classList.add('hide');BS.run=true;BS.pu=+params.get('u');BS.pv=bGround(BS.pu);gSize();if(params.get('ph')){BS.phase=params.get('ph');BS.ft=+params.get('t')||0;if(BS.phase!=='fight'){BS.broken=BS.phase!=='bell';BS.vfall=+params.get('t')||0}if(BS.phase==='walk'){BS.won=params.get('won')?1:0}}const n=+params.get('sim')||0;const au=params.get('auto');let ht=0;for(let i=0;i<n*30;i++){if(au&&BS.ground&&BS.phase==='fight'){const near=BS.balls.some(b=>b.u-BS.pu>0&&b.u-BS.pu<.09)||(BS.vu-BS.pu>0&&BS.vu-BS.pu<.12);if(near){bJump(true);ht=.28}}if(ht>0){ht-=1/30;if(ht<=0)bJump(false)}T+=1/30;bossFrame(1/30)}document.title=`pu=${BS.pu.toFixed(2)} lives=${BS.lives} phase=${BS.phase}`}}
-else if(STEP==='roof'){S.hat=true;soundOn=true;T=10;startRoof();if(params.get('sim')){RF.intro=false;resetRoof()}if(params.get('sim')){$('#gmsg').classList.add('hide');RF.run=true;gSize();const n=+params.get('sim');const au=params.get('auto');let ht=0;for(let i=0;i<n*30;i++){if(au){if(RF.ground&&(!rBuildingAt(RF.px+.07)||RF.HZ.some(h=>h.x-RF.px>0&&h.x-RF.px<.12))){rJump(true);ht=.25}if(ht>0){ht-=1/30;if(ht<=0)rJump(false)}}const L0=RF.lives,X0=RF.px,Y0=RF.py;T+=1/30;roofFrame(1/30);if(RF.lives<L0)(window.LOG=window.LOG||[]).push(`${X0.toFixed(2)},${Y0.toFixed(2)}`);if(!RF.run)break}document.title=RF.B.filter(b=>Math.abs(b.x-5.4)<1.2).map(b=>`[${b.x.toFixed(2)}-${(b.x+b.w).toFixed(2)} y${b.y.toFixed(2)}]`).join('')+' HZ:'+RF.HZ.filter(h=>Math.abs(h.x-5.4)<1.2).map(h=>h.x.toFixed(2)).join(',')+' '+(window.LOG||[]).join(' ')+` | px=${RF.px.toFixed(2)} goal=${RF.goal.x.toFixed(2)} lives=${RF.lives} got=${RF.got} done=${RF.done}`}}
+else if(STEP==='roof'){S.hat=true;soundOn=true;T=10;startRoof();if(params.get('sim')){RF.intro=false;resetRoof()}if(params.get('sim')){$('#gmsg').classList.add('hide');RF.run=true;gSize();const n=+params.get('sim');const au=params.get('auto');let ht=0;for(let i=0;i<n*30;i++){if(au){if(!RF.ground&&!RF.air&&RF.vy>0&&!rBuildingAt(RF.px+.05)){rJump(true);ht=.2}if(RF.ground&&(!rBuildingAt(RF.px+.07)||RF.HZ.some(h=>h.x-RF.px>0&&h.x-RF.px<.12))){rJump(true);ht=.25}if(ht>0){ht-=1/30;if(ht<=0)rJump(false)}}const L0=RF.lives,X0=RF.px,Y0=RF.py;T+=1/30;roofFrame(1/30);if(RF.lives<L0)(window.LOG=window.LOG||[]).push(`${X0.toFixed(2)},${Y0.toFixed(2)}`);if(!RF.run)break}document.title=RF.B.filter(b=>Math.abs(b.x-5.4)<1.2).map(b=>`[${b.x.toFixed(2)}-${(b.x+b.w).toFixed(2)} y${b.y.toFixed(2)}]`).join('')+' HZ:'+RF.HZ.filter(h=>Math.abs(h.x-5.4)<1.2).map(h=>h.x.toFixed(2)).join(',')+' '+(window.LOG||[]).join(' ')+` | px=${RF.px.toFixed(2)} goal=${RF.goal.x.toFixed(2)} lives=${RF.lives} got=${RF.got} done=${RF.done}`}}
 else if(STEP==='deliv'){S.hat=true;soundOn=true;T=10;startDeliv().then(()=>{const x=params.get('x');if(x!==null){DV.x=+x;if(DV.x>=50){DV.walk=false;busy=false;goto(+params.get('p')||0)}}if(params.get('ph')){bubble.classList.remove('show');DV.ph=params.get('ph');DV.t=+params.get('t')||0}})}
 else if(STEP==='conf'){S.hat=true;soundOn=true;T=10;snowOn=true;snowAmt=1;scene=4;loadConf();$('#app').classList.add('conf');$('#conf').classList.add('show');setPages(PAGES4);goto(+params.get('p')||0)}
 else if(STEP==='game'){S.hat=true;soundOn=true;T=10;scene=5;loadGame();resetGame();$('#app').classList.add('room');$('#game').classList.add('show');$('#gmsg').classList.add('hide');
