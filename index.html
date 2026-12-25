@@ -708,7 +708,7 @@ function rWin(){RF.run=false;burst(70);if(ac&&!muted){const t=ac.currentTime;[52
   $('#rnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);$('#gmsg').classList.add('hide');const f=$('#flash');f.style.transition='opacity .4s';f.style.opacity=1;setTimeout(()=>{startBoss();f.style.opacity=0},450)})},700)}
 /* ============ escena 8: el puente y el villano (pelea épica) ============ */
 const BS={};
-const BZ=2.3,PF=.088,VF=.135,PHP=100,VHP=300;
+const BZ=1,PF=.14,VF=.2,PHP=100,VHP=300;
 function loadBoss(){if(BS.ok)return;BS.ok=true;loadRoof();
   BS.bg=gl('juego/puente.jpg');BS.bg2=gl('juego/puente_roto.jpg');BS.v=Array.from({length:6},(_,i)=>gl(`juego/villano_${i}.png`));BS.val=Array.from({length:6},(_,i)=>gl(`valeria/wait_${i}.png`))}
 // suelo del puente en coordenadas de la imagen (u: 0..1 ancho, v: 0..1 alto)
@@ -860,13 +860,6 @@ function bDraw(R){const W=GW,H=GH,c=gx,X=u=>R.dx+u*R.dw,Y=v=>R.dy+v*R.dh,k=H/800
     else im=poseF(1,BS.ground,BS.vy,BS.hitAt,BS.landAt,BS.won,moving?RF.runF[Math.floor(T*9)%4]:RF.sj[0]);
     c.save();c.translate(px,0);if(BS.face<0)c.scale(-1,1);
     if(im&&im.complete)c.drawImage(im,-Sw/2,py-S*700/720,Sw,S);
-    // espada
-    if(BS.phase==='fight'||BS.phase==='ko'){const hx=Sw*.12,hy=py-S*.27,L=S*.42;let ang=BS.atkT>0?(-3.7+(1-BS.atkT/.3)*3.1):-2.5;
-      c.save();c.translate(hx,hy);c.rotate(ang);
-      c.fillStyle='#7a4a22';c.fillRect(-L*.04,-L*.22,L*.08,L*.24);c.fillStyle='#f4c95d';c.fillRect(-L*.16,-L*.03,L*.32,L*.07);
-      const g=c.createLinearGradient(0,0,0,L);g.addColorStop(0,'#eef6ff');g.addColorStop(1,'#9fc3e8');c.fillStyle=g;c.strokeStyle='#2b3a5a';c.lineWidth=2*k;
-      c.beginPath();c.moveTo(-L*.05,L*.04);c.lineTo(L*.05,L*.04);c.lineTo(L*.03,L*.95);c.lineTo(0,L*1.05);c.lineTo(-L*.03,L*.95);c.closePath();c.fill();c.stroke();c.restore();
-      if(BS.atkT>0&&BS.atkT<.24){c.save();c.strokeStyle='rgba(255,240,180,.85)';c.lineWidth=9*k;c.lineCap='round';c.beginPath();c.arc(hx,hy,L*1.02,-1.9,1.1);c.stroke();c.restore()}}
     c.restore()}
   if(BS.phase==='fight')bBar(c,px,py-S*.72-18*k,90*k,11*k,BS.hp/PHP,BS.hp<35?'#ff5a5a':'#5bd26b','')
   for(const n of BS.nums){c.save();c.globalAlpha=1-n.t/.9;c.font=`800 ${26*k}px "Baloo 2"`;c.textAlign='center';c.fillStyle=n.col;c.strokeStyle='#2b2233';c.lineWidth=5*k;const y=Y(n.v)-n.t*60*k;c.strokeText(n.txt,X(n.u),y);c.fillText(n.txt,X(n.u),y);c.restore()}
