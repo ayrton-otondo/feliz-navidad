@@ -769,7 +769,7 @@ function bossFrame(dt){if(!gx||!BS.bg)return;gSize();let R=bRect();const asp=R.d
       if(Math.abs(dd)<.15&&(Math.sign(dd)===BS.face||Math.abs(dd)<.04)&&BS.pv>vg-VF*1.1){const dmg=BS.airAtk?40:[30,36,50][BS.combo];bVHit(dmg,BS.face*(BS.combo===2?1.8:1));const RR=bRect();const kk=Math.min(2,devicePixelRatio||1);burst(14,{x:(RR.dx+(BS.pu+BS.face*.06)*RR.dw)/kk,y:(RR.dy+(BS.pv-PF*.6)*RR.dh)/kk})}}}
     // bolas de nieve del jugador
     for(const s of BS.shots){s.vv+=.9*dt;s.u+=s.vu*dt;s.v+=s.vv*dt;
-      if(!s.hit&&Math.abs(s.u-BS.vu)<.045&&s.v>vg-VF&&s.v<vg){s.hit=1;bVHit(12,Math.sign(s.vu))}
+      if(!s.hit&&Math.abs(s.u-BS.vu)<.045&&s.v>vg-VF&&s.v<vg){s.hit=1;bVHit(12,Math.sign(s.vu)*3);if(BS.phase==='fight'&&BS.vst!=='rage'&&BS.vst!=='stompw'&&BS.vst!=='stomp'){BS.vst='back';BS.vt=0;BS.backDur=2.4;BS.vface=Math.sign(BS.pu-BS.vu)||-1}}
       if(s.v>bGround(s.u)+.01)s.hit=1}
     BS.shots=BS.shots.filter(s=>!s.hit&&s.u>-.1&&s.u<1.1);
     // IA del villano
@@ -789,7 +789,7 @@ function bossFrame(dt){if(!gx||!BS.bg)return;gSize();let R=bRect();const asp=R.d
     else if(BS.vst==='stompw'&&BS.vt>.5){BS.vst='stomp';BS.vt=0;BS.vStompCd=5;BS.shake=.4;BS.waves.push({u:BS.vu,dir:-1,t:0},{u:BS.vu,dir:1,t:0});if(ac&&!muted){tone(60,ac.currentTime,.35,'square',.13)}}
     else if(BS.vst==='stomp'&&BS.vt>.45){BS.vst='rest';BS.vt=0}
     else if(BS.vst==='rest'&&BS.vt>(rage?.45:.75)){BS.vst=(ad<.3&&Math.random()<.8)?'back':'walk';BS.vt=0;BS.laugh=0;BS.lastSwing=0;BS.backDur=2}
-    else if(BS.vst==='back'){BS.vu-=BS.vface*.17*sp*dt;if(BS.vt>BS.backDur||ad>.36||BS.vu<=.21||BS.vu>=.75){BS.vThrowCd=Math.min(BS.vThrowCd,.6);BS.vst=(BS.vThrowCd<=0&&ad>.2)?'aim':'walk';BS.vt=0}}
+    else if(BS.vst==='back'){BS.vu-=BS.vface*.17*sp*dt;if(BS.vt>BS.backDur||(ad>.36&&BS.backDur<2.4)||ad>.5||BS.vu<=.21||BS.vu>=.75){BS.vThrowCd=Math.min(BS.vThrowCd,.6);BS.vst=(BS.vThrowCd<=0&&ad>.2)?'aim':'walk';BS.vt=0}}
     else if(BS.vst==='rage'&&BS.vt>.9){BS.vst='walk';BS.vt=0}
     else if(BS.vst==='stun'&&BS.vt>.22){if(BS.streak>=3){BS.streak=0;BS.vst='back';BS.backDur=2}else BS.vst='walk';BS.vt=0}
     BS.vu=Math.max(.2,Math.min(.76,BS.vu));
