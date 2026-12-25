@@ -720,7 +720,6 @@ function resetBoss(){Object.assign(BS,{pu:.1,pv:.596,vy:0,ground:true,hold:0,air
   broken:false,hc:.5,phase:'fight',ft:0,vfall:0,pieces:[],shake:0,hitAt:-9,landAt:-9,nums:[],won:0,splash:0,cam:.3,ajump:0});rbHud()}
 function rbHud(){$('#gscore').textContent='❄️'.repeat(BS.ammo)+'▫️'.repeat(3-BS.ammo);$('#glives').textContent=''}
 function bJump(down){if(scene!==8||!BS.run||BS.phase!=='fight')return;
-  if(down&&!BS.ground&&!BS.air){BS.air=1;BS.vy=-1.0;BS.hold=.2;const R=bRect();dJumpFx(R.dx+BS.pu*R.dw,R.dy+BS.pv*R.dh);return}
   if(down){if(BS.ground){BS.vy=-1.2;BS.ground=false;BS.hold=.28;BS.air=0;if(ac&&!muted){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(820,t+.14);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+.21)}}}
   else BS.hold=0}
 function bSlash(){if(scene!==8||!BS.run||BS.phase!=='fight'||BS.atkCd>0)return;BS.combo=(T-BS.lastAtk<.5&&BS.combo<2&&BS.ground)?BS.combo+1:0;BS.atkDur=BS.combo===2?.38:.3;BS.atkT=BS.atkDur;BS.atkCd=BS.atkDur+.06;BS.hitDone=0;BS.airAtk=!BS.ground;
@@ -747,7 +746,7 @@ function bHurt(dmg,dir){if(BS.inv>0||BS.phase!=='fight')return;BS.hp=Math.max(0,
   bNum(BS.pu,BS.pv-PF,'-'+dmg,'#ff6b6b');if(navigator.vibrate)navigator.vibrate(130);
   if(ac&&!muted){const t=ac.currentTime;tone(150,t,.25,'sawtooth',.14);tone(110,t+.08,.3,'sawtooth',.1)}if(BS.hp<=0)bLose()}
 function bVHit(dmg,dir){BS.vhp=Math.max(0,BS.vhp-dmg);BS.vHitAt=T;BS.vkb=dir*.12;BS.hits++;if(!BS.raged&&BS.vhp<VHP*.5&&BS.vhp>0){BS.raged=1;BS.vst='rage';BS.vt=0;BS.shake=.4;if(ac&&!muted){tone(70,ac.currentTime,.6,'sawtooth',.14);tone(55,ac.currentTime+.1,.6,'square',.1)}}bNum(BS.vu,bGround(BS.vu)-VF,'-'+dmg,'#ffe58a');
-  if(BS.vst==='walk'||BS.vst==='rest'){BS.vst='stun';BS.vt=0}
+  if(BS.vst==='walk'||BS.vst==='rest'||BS.vst==='back'){BS.vst='stun';BS.vt=0}BS.streak=(T-(BS.lastHitT||-9)<1.2?(BS.streak||0)+1:1);BS.lastHitT=T;
   if(ac&&!muted){const t=ac.currentTime;tone(240,t,.12,'square',.09);tone(90,t+.03,.25,'sawtooth',.08)}
   if(BS.vhp<=0){BS.phase='ko';BS.ft=0;BS.run=false;bCtl(false);BS.shake=.5;burst(40);if(ac&&!muted){const t=ac.currentTime;[784,659,523,392].forEach((f,i)=>tone(f,t+i*.12,.25,'square',.08))}}}
 function bossFrame(dt){if(!gx||!BS.bg)return;gSize();let R=bRect();const asp=R.dh/R.dw;
@@ -762,15 +761,15 @@ function bossFrame(dt){if(!gx||!BS.bg)return;gSize();let R=bRect();const asp=R.d
     const mv=(BS.mvR?1:0)-(BS.mvL?1:0);if(mv&&BS.atkT<=0)BS.face=mv;BS.mv=mv;
     BS.pu+=(mv*.2+BS.kb)*dt;BS.kb*=Math.pow(.02,dt);BS.pu=Math.max(.03,Math.min(.84,BS.pu));
     // no atravesar al villano por el suelo
-    const vg=bGround(BS.vu),onTopV=BS.pv<vg-VF*.7,d=BS.pu-BS.vu;if(!onTopV&&Math.abs(d)<.05){BS.pu=BS.vu+(d<0?-.05:.05)}
+    const vg=bGround(BS.vu),onTopV=BS.pv<vg-VF*.7,d=BS.pu-BS.vu;if(!onTopV&&Math.abs(d)<.085){BS.pu=BS.vu+(d<0?-.085:.085)}
     phys();
     // espada
     if(BS.thT>0&&!BS.shotDone&&BS.thT<.2){BS.shotDone=1;BS.shots.push({u:BS.pu+BS.face*.03,v:BS.pv-PF*.7,vu:BS.face*.55,vv:-.3})}
     if(BS.atkT>0){BS.atkT-=dt;if(BS.atkT<=0)BS.lastAtk=T;if(!BS.hitDone&&BS.atkT<BS.atkDur*.55){BS.hitDone=1;const dd=BS.vu-BS.pu;
-      if(Math.abs(dd)<.1&&Math.sign(dd)===BS.face&&BS.pv>vg-VF*1.1){const dmg=BS.airAtk?16:[10,12,18][BS.combo];bVHit(dmg,BS.face*(BS.combo===2?1.8:1));const RR=bRect();const kk=Math.min(2,devicePixelRatio||1);burst(14,{x:(RR.dx+(BS.pu+BS.face*.06)*RR.dw)/kk,y:(RR.dy+(BS.pv-PF*.6)*RR.dh)/kk})}}}
+      if(Math.abs(dd)<.15&&(Math.sign(dd)===BS.face||Math.abs(dd)<.04)&&BS.pv>vg-VF*1.1){const dmg=BS.airAtk?28:[20,24,34][BS.combo];bVHit(dmg,BS.face*(BS.combo===2?1.8:1));const RR=bRect();const kk=Math.min(2,devicePixelRatio||1);burst(14,{x:(RR.dx+(BS.pu+BS.face*.06)*RR.dw)/kk,y:(RR.dy+(BS.pv-PF*.6)*RR.dh)/kk})}}}
     // bolas de nieve del jugador
     for(const s of BS.shots){s.vv+=.9*dt;s.u+=s.vu*dt;s.v+=s.vv*dt;
-      if(!s.hit&&Math.abs(s.u-BS.vu)<.045&&s.v>vg-VF&&s.v<vg){s.hit=1;bVHit(6,Math.sign(s.vu))}
+      if(!s.hit&&Math.abs(s.u-BS.vu)<.045&&s.v>vg-VF&&s.v<vg){s.hit=1;bVHit(9,Math.sign(s.vu))}
       if(s.v>bGround(s.u)+.01)s.hit=1}
     BS.shots=BS.shots.filter(s=>!s.hit&&s.u>-.1&&s.u<1.1);
     // IA del villano
@@ -779,19 +778,20 @@ function bossFrame(dt){if(!gx||!BS.bg)return;gSize();let R=bRect();const asp=R.d
     BS.vu+=BS.vkb*dt;BS.vkb*=Math.pow(.02,dt);
     if(BS.vst!=='wind'&&BS.vst!=='swing'&&BS.vst!=='rage')BS.vface=dist<0?-1:1;
     if(BS.vst==='walk'){
-      if(ad<.11){BS.vst='wind';BS.vt=0;if(ac&&!muted)tone(200,ac.currentTime,.2,'triangle',.07)}
+      if(ad<.13){BS.vst='wind';BS.vt=0;if(ac&&!muted)tone(200,ac.currentTime,.2,'triangle',.07)}
       else if(rage&&BS.vStompCd<=0&&ad<.3){BS.vst='stompw';BS.vt=0}
       else if(ad>.22&&BS.vThrowCd<=0){BS.vst='aim';BS.vt=0}
       else BS.vu+=BS.vface*.075*sp*dt}
     else if(BS.vst==='wind'&&BS.vt>.55){BS.vst='swing';BS.vt=0;BS.swHit=0;if(ac&&!muted)tone(90,ac.currentTime,.18,'sawtooth',.1)}
-    else if(BS.vst==='swing'){if(!BS.swHit&&BS.vt<.18){const dd=BS.pu-BS.vu;if(Math.abs(dd)<.13&&Math.sign(dd)===BS.vface&&BS.pv>vg-VF*.55){BS.swHit=1;bHurt(rage?22:18,BS.vface)}}if(BS.vt>.3){BS.vst='rest';BS.vt=0;BS.lastSwing=1}}
+    else if(BS.vst==='swing'){if(!BS.swHit&&BS.vt<.18){const dd=BS.pu-BS.vu;if(Math.abs(dd)<.16&&Math.sign(dd)===BS.vface&&BS.pv>vg-VF*.55){BS.swHit=1;bHurt(rage?22:18,BS.vface)}}if(BS.vt>.3){BS.vst='rest';BS.vt=0;BS.lastSwing=1}}
     else if(BS.vst==='aim'&&BS.vt>.55){BS.vst='throw';BS.vt=0;BS.vSpawned=0;BS.vThrowCd=rage?1.6:2.4}
     else if(BS.vst==='throw'){if(!BS.vSpawned&&BS.vt>.15){BS.vSpawned=1;BS.balls.push({u:BS.vu+BS.vface*.07,r:.026,rot:0,dir:BS.vface,sp:rage?.34:.27});if(ac&&!muted)tone(160,ac.currentTime,.2,'sawtooth',.08)}if(BS.vt>.6){BS.vst='rest';BS.vt=0;BS.laugh=1}}
     else if(BS.vst==='stompw'&&BS.vt>.5){BS.vst='stomp';BS.vt=0;BS.vStompCd=5;BS.shake=.4;BS.waves.push({u:BS.vu,dir:-1,t:0},{u:BS.vu,dir:1,t:0});if(ac&&!muted){tone(60,ac.currentTime,.35,'square',.13)}}
     else if(BS.vst==='stomp'&&BS.vt>.45){BS.vst='rest';BS.vt=0}
-    else if(BS.vst==='rest'&&BS.vt>(rage?.45:.75)){BS.vst='walk';BS.vt=0;BS.laugh=0;BS.lastSwing=0}
+    else if(BS.vst==='rest'&&BS.vt>(rage?.45:.75)){BS.vst=(ad<.2&&Math.random()<.65)?'back':'walk';BS.vt=0;BS.laugh=0;BS.lastSwing=0;BS.backDur=.6+Math.random()*.5}
+    else if(BS.vst==='back'){BS.vu-=BS.vface*.12*sp*dt;if(BS.vt>BS.backDur||BS.vu<=.21||BS.vu>=.75){BS.vst=(BS.vThrowCd<=0&&ad>.2)?'aim':'walk';BS.vt=0}}
     else if(BS.vst==='rage'&&BS.vt>.9){BS.vst='walk';BS.vt=0}
-    else if(BS.vst==='stun'&&BS.vt>.22){BS.vst='walk';BS.vt=0}
+    else if(BS.vst==='stun'&&BS.vt>.22){if(BS.streak>=3){BS.streak=0;BS.vst='back';BS.backDur=.8}else BS.vst='walk';BS.vt=0}
     BS.vu=Math.max(.2,Math.min(.76,BS.vu));
     for(const b of BS.balls){b.u+=b.dir*b.sp*dt;b.rot+=b.dir*dt*8;const bv=bGround(b.u);
       if(!b.hit&&Math.abs(b.u-BS.pu)<.035&&BS.pv>bv-b.r*2/asp*1.1){b.hit=1;bHurt(12,b.dir)}}
@@ -843,7 +843,7 @@ function bDraw(R){const W=GW,H=GH,c=gx,X=u=>R.dx+u*R.dw,Y=v=>R.dy+v*R.dh,k=H/800
   // villano
   const V=BS.V,vt=BS.vt;let vi,lift=0;
   if(BS.phase==='fight'){const st=BS.vst;
-    if(st==='walk')vi=V.walk[Math.floor(T*6)%4];
+    if(st==='walk'||st==='back')vi=V.walk[Math.floor(T*6)%4];
     else if(st==='rest')vi=BS.laugh?V.walk[7]:(vt<.25&&BS.lastSwing?V.punch[3]:V.misc[0]);
     else if(st==='wind')vi=V.punch[0];
     else if(st==='swing')vi=vt<.12?V.punch[1]:V.punch[2];
@@ -1007,7 +1007,7 @@ else if(STEP==='room'){S.hat=true;soundOn=true;T=10;scene=2;loadRoom();$('#app')
 else if(STEP==='mem'){S.hat=true;soundOn=true;T=10;snowOn=false;scene=3;buildActors();$('#app').classList.add('room');$('#mem').classList.add('show');setPages(PAGES3);goto(+params.get('p')||0)}
 else if(STEP==='boss'){S.hat=true;soundOn=true;T=10;startBoss();if(params.get('sim')!==null){$('#gmsg').classList.add('hide');resetBoss();BS.run=true;gSize();if(params.get('vhp'))BS.vhp=+params.get('vhp');const n=+params.get('sim')||0,au=params.get('auto');let ht=0;
   for(let i=0;i<n*30;i++){if(au&&BS.phase==='fight'){const d=BS.vu-BS.pu;BS.mvR=0;BS.mvL=0;const danger=BS.vst==='wind'||BS.vst==='swing';
-      const risky=(BS.vst==='wind'&&BS.vt>.3)||BS.vst==='swing';if(risky&&Math.abs(d)<.15){if(d>0)BS.mvL=1;else BS.mvR=1}else if(Math.abs(d)>.085){if(d>0)BS.mvR=1;else BS.mvL=1}else{BS.face=Math.sign(d)||1;bSlash()}
+      const risky=(BS.vst==='wind'&&BS.vt>.3)||BS.vst==='swing';if(risky&&Math.abs(d)<.19){if(d>0)BS.mvL=1;else BS.mvR=1}else if(Math.abs(d)>.12){if(d>0)BS.mvR=1;else BS.mvL=1}else{BS.face=Math.sign(d)||1;bSlash()}
       if(Math.abs(d)>.2)bThrow();
       const near=BS.balls.some(b=>Math.abs(b.u-BS.pu)<.09&&Math.sign(BS.pu-b.u)===b.dir)||BS.waves.some(w=>Math.abs(w.u-BS.pu)<.07&&Math.sign(BS.pu-w.u)===w.dir);if(near&&BS.ground){bJump(true);ht=.28}}
     if(ht>0){ht-=1/30;if(ht<=0)bJump(false)}T+=1/30;bossFrame(1/30)}
