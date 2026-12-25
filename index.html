@@ -329,6 +329,13 @@ function musicTo(name){MUSWANT=name;if(MUS&&MUS.name===name)return;
       for(const ch of T.drum[i%T.drum.length])drum(ch,t,g,.8);
       me.i++;me.t+=st}
     me.timer=setTimeout(sched,60)})()}
+function victory(){musicTo(null);if(!ac)return;const t0=ac.currentTime+.05,b=.15;
+  const L={w:'sawtooth',v:.06,lp:2600,det:1,a:.02},L2={w:'square',v:.025,lp:1500};
+  for(const [n,st,d] of [['G4',0,.5],['C5',.5,.5],['E5',1,.5],['G5',1.5,1.5],['E5',3,.5],['G5',3.5,5]]){const tt=t0+st*b,dd=d*b*1.1+.06;syn(nf(n),tt,dd,L,master);syn(nf(n)/2,tt,dd,L2,master)}
+  for(const n of ['C4','E4','G4','C5'])syn(nf(n),t0+3.5*b,1.5,{w:'triangle',v:.045,det:1,a:.05},master);
+  syn(nf('C2'),t0+3.5*b,1.4,{w:'sawtooth',v:.07,lp:400},master);
+  for(let i=0;i<6;i++)drum('s',t0+i*b*.5,master,.45);drum('k',t0+3.5*b,master,1);drum('t',t0+3*b,master,.8);nz(t0+3.5*b,1.3,'highpass',5000,.08,master);
+  [1046,1318,1568,2093,2637].forEach((f,i)=>bell(f,t0+3.5*b+.15+i*.08,1,.07))}
 function playJingle(){musicTo('carol')}
 function startJingle(){if(jingleOn)return;jingleOn=true;musicTo('carol')}
 function setMute(m){muted=m;$('#mute').textContent=m?'🔇':'🔊';if(master)master.gain.value=m?0:.9}
@@ -543,9 +550,23 @@ async function startConf(){
   setPages(PAGES4);f.style.opacity=0;busy=false;setTimeout(()=>goto(0),500)}
 
 /* ============ juego: atrapa el maquillaje ============ */
-const GOAL=15,NITEM=12;
+const GOAL=25,NITEM=12;
 // obstáculos: ancho en carriles y si se pueden saltar (el micro y el carrito hay que esquivarlos)
 const OBS=[{w:.95,j:1},{w:1.05,j:0},{w:.5,j:1},{w:.55,j:1},{w:.9,j:1},{w:1.0,j:0}],OBW=[3,1,3,3,3,1];
+const JOB=[0,2,3,4],BOB=[1,5],rp=a=>a[Math.floor(Math.random()*a.length)];
+function gItem(lane,z){GM.objs.push({z,lane,lx:lane,k:'i',e:Math.random()<.5?Math.floor(Math.random()*6):6+Math.floor(Math.random()*5),ph:Math.random()*6})}
+function gOb(lane,z,e,mv){GM.objs.push({z,lane,lx:lane,k:'o',e,mv})}
+// patrones de obstáculos: se desbloquean y se vuelven más frecuentes con el avance (lv 0..1)
+function gPattern(lv){const L=[-1,0,1],f=rp(L),oth=L.filter(l=>l!==f),sp=GM.speed/13;
+  const P=[[1,'single'],[lv>.08?1.2:0,'wall'],[lv>.2?1:0,'jumprow'],[lv>.32?1:0,'zigzag'],[lv>.44?1.1:0,'micro'],[lv>.6?1.1:0,'combo']];
+  let r=Math.random()*P.reduce((a,p)=>a+p[0],0),k='single';for(const p of P){r-=p[0];if(r<0){k=p[1];break}}
+  if(k==='single'){if(Math.random()<.4){const n=1+Math.floor(Math.random()*2);for(let i=0;i<n;i++)gItem(f,30+i*2.2)}else{gOb(f,30,pickObs());if(Math.random()<.5)gOb(rp(oth),30+3*sp,pickObs())}return .75+Math.random()*.45}
+  if(k==='wall'){for(const l of oth)gOb(l,30,rp(BOB));for(let i=0;i<2;i++)gItem(f,30+i*2.2);return 1.25}
+  if(k==='jumprow'){for(const l of L)gOb(l,30,rp(JOB));gItem(f,34.5);return 1.25}
+  if(k==='zigzag'){let prev=f;for(let i=0;i<4;i++){const l=i%2?f:rp(L.filter(x=>x!==prev));gOb(l,30+i*5*sp,Math.random()<.5?rp(JOB):rp(BOB));const free=L.filter(x=>x!==l);if(i%2)gItem(rp(free),32.5+i*5*sp);prev=l}return 2.3*Math.min(1.2,sp)}
+  if(k==='micro'){const to=f===0?rp([-1,1]):0;gOb(f,30,5,{to,at:17});gItem(f,37);return 1.45}
+  if(k==='combo'){for(const l of oth)gOb(l,30,rp(BOB));gOb(f,34,rp(JOB));gItem(f,38);return 1.6}
+  return .8}
 function pickObs(){let r=Math.random()*OBW.reduce((a,b)=>a+b,0);for(let i=0;i<OBW.length;i++){r-=OBW[i];if(r<0)return i}return 0}
 const WL=4.0,WZ=11,WH=7.5;// casas: carril lateral, largo y alto
 const GM={walls:[],lane:0,px:0,jt:-1,objs:[],side:[],pops:[],speed:13,spawn:0,got:0,lives:3,inv:0,hitT:0,run:false,dist:0};
@@ -565,10 +586,10 @@ function startGameMsg(){scene=4;startGame()}
 function startGame(){musicTo('race');
   if(scene!==4||busy)return;clickSound(true);scene=5;loadGame();resetGame();
   bubble.classList.remove('show');$('#go4').classList.remove('show');$('#game').classList.add('show');
-  gMsg(`<h2>🛍️ ¡Atrapa el maquillaje y la ropa!</h2><p>Desliza ⬅️ ➡️ para cambiar de carril<br>y ⬆️ para saltar los obstáculos.</p><p>Revienta <b>${GOAL}</b> globitos de maquillaje y ropa 💄👗👠👜<br>Salta conos, turriles, barreras y charcos ⬆️<br>y esquiva el micro y el carrito de cuñapés ⬅️➡️</p><button class="ybtn" id="gplay">¡Empezar!</button>`);
+  gMsg(`<h2>🛍️ ¡Atrapa el maquillaje y la ropa!</h2><p>Desliza ⬅️ ➡️ para cambiar de carril<br>y ⬆️ para saltar los obstáculos.</p><p>Revienta <b>${GOAL}</b> globitos de maquillaje y ropa 💄👗👠👜<br>Salta conos, turriles, barreras y charcos ⬆️<br>y esquiva el micro y el carrito de cuñapés ⬅️➡️<br><b>¡Ojo!</b> Se pone más rápido y el micro cambia de carril 🚌</p><button class="ybtn" id="gplay">¡Empezar!</button>`);
   $('#gplay').addEventListener('pointerdown',e=>{e.stopPropagation();countdown()})}
 async function countdown(){
-  clickSound(true);$('#gmsg').classList.add('hide');resetGame();const c=$('#gcount');c.style.display='flex';
+  musicTo('race');clickSound(true);$('#gmsg').classList.add('hide');resetGame();const c=$('#gcount');c.style.display='flex';
   for(const n of ['3','2','1','¡Ya!']){c.textContent=n;if(ac&&!muted)tone(n==='¡Ya!'?880:520,ac.currentTime,.18,'square',.08);await wait(650)}
   c.style.display='none';GM.run=true}
 function gMove(d){if(!GM.run)return;const n=Math.max(-1,Math.min(1,GM.lane+d));if(n!==GM.lane){GM.lane=n;if(ac&&!muted)tone(660,ac.currentTime,.06,'sine',.06)}}
@@ -589,17 +610,15 @@ function gameFrame(dt){if(!gx)return;gSize();
   if(GM.hitT>0)GM.hitT-=dt;
   for(const p of GM.pops)p.t+=dt;GM.pops=GM.pops.filter(p=>p.t<.5);
   if(GM.run){const G=gGeo();
-    GM.speed=13+GM.got*.45;GM.dist+=GM.speed*dt;GM.px+=(GM.lane-GM.px)*Math.min(1,dt*12);
+    GM.speed=13+GM.got*.36;GM.dist+=GM.speed*dt;GM.px+=(GM.lane-GM.px)*Math.min(1,dt*12);
     if(GM.jt>=0){GM.jt+=dt;if(GM.jt>JT)GM.jt=-1}
     if(GM.inv>0)GM.inv-=dt;
-    GM.spawn-=dt;if(GM.spawn<=0){
-      const lane=[-1,0,1][Math.floor(Math.random()*3)];
-      if(Math.random()<.66){const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)GM.objs.push({z:30+i*2.2,lane,k:'i',e:Math.random()<.5?Math.floor(Math.random()*6):6+Math.floor(Math.random()*5),ph:Math.random()*6})}
-      else GM.objs.push({z:30,lane,k:'o',e:pickObs()});
-      GM.spawn=.55+Math.random()*.45-Math.min(.25,GM.got*.012)}
+    GM.spawn-=dt;if(GM.spawn<=0)GM.spawn=gPattern(GM.got/GOAL);
     const jh=GM.jt>=0?Math.sin(Math.PI*GM.jt/JT):0,pl=Math.round(GM.px);
     for(const o of GM.objs){o.z-=GM.speed*dt;
-      if(!o.done&&o.z<.8&&o.z>-.7&&o.lane===pl){
+      if(o.mv&&o.z<o.mv.at&&o.lane!==o.mv.to){o.lane=o.mv.to;if(ac&&!muted){const t=ac.currentTime;tone(330,t,.12,'square',.07);tone(262,t+.13,.16,'square',.07)}}
+      if(o.lx!==undefined)o.lx+=(o.lane-o.lx)*Math.min(1,dt*7);
+      if(!o.done&&o.z<.8&&o.z>-.7&&Math.round(o.lx??o.lane)===pl){
         if(o.k==='i'){o.done=1;GM.got++;hud();const p=proj(o.z);GM.pops.push({x:G.X(o.lane,o.z),y:G.Y(o.z)-G.W*.15*p*.85,r:G.W*.15*p*.62,t:0,e:o.e});
           if(ac&&!muted){const t=ac.currentTime;bell(988+GM.got*25,t,.35,.12);bell(1318+GM.got*25,t+.06,.3,.08)}
           if(GM.got>=GOAL){gWin();break}}
@@ -645,7 +664,7 @@ function gDraw(){const G=gGeo(),{W,H,hy,cxm,by,LW,X,Y}=G,c=gx;
   const draw=[];
   for(const s2 of GM.side)draw.push({z:s2.z,f:()=>{const im=J.prop[s2.k];if(!im.complete||!im.naturalWidth)return;const p=proj(s2.z),h=LW*(s2.k<3?3.4:2.6)*p,w=h*im.naturalWidth/im.naturalHeight;
     c.drawImage(im,X(s2.s*3.9,s2.z)-w/2,Y(s2.z)-h,w,h)}});
-  for(const o of GM.objs)if(!o.done||o.k==='o')draw.push({z:o.z,f:()=>{const p=proj(o.z),x=X(o.lane,o.z),y=Y(o.z);
+  for(const o of GM.objs)if(!o.done||o.k==='o')draw.push({z:o.z,f:()=>{const p=proj(o.z),x=X(o.lx??o.lane,o.z),y=Y(o.z);
     if(o.k==='i'){const sz=W*.15*p,bob=Math.sin(T*4+o.ph)*sz*.08;c.fillStyle='#0003';c.beginPath();c.ellipse(x,y,sz*.32,sz*.07,0,0,7);c.fill();gBubble(c,x,y-sz*.85+bob,sz*.62,J.item[o.e])}
     else{const im=J.obst[o.e];if(!im.complete||!im.naturalWidth)return;const w=LW*OBS[o.e].w*p,h=w*im.naturalHeight/im.naturalWidth;
       c.globalAlpha=o.done?.45:1;c.fillStyle='#0004';c.beginPath();c.ellipse(x,y,w*.5,w*.1,0,0,7);c.fill();c.drawImage(im,x-w/2,y-h*.97,w,h);c.globalAlpha=1}}});
@@ -669,7 +688,7 @@ function gPlayer(G){const {W,H,by,LW}=G,c=gx,x=G.cxm+GM.px*LW;
   if(im&&im.complete)c.drawImage(im,x-S/2,y-S*585/600,S,S)}
 function gLose(){GM.run=false;setTimeout(()=>{gMsg(`<h2>¡Uy! 😅</h2><p>Llevabas <b>${GM.got}</b> de ${GOAL}.<br>¡No pasa nada, intentémoslo otra vez!</p><button class="ybtn" id="gretry">Reintentar</button>`);
   $('#gretry').addEventListener('pointerdown',e=>{e.stopPropagation();countdown()})},500)}
-function gWin(){GM.run=false;burst(90);if(ac&&!muted){const t=ac.currentTime;[523,659,784,1046,1318].forEach((f,i)=>bell(f,t+i*.1,1,.14))}
+function gWin(){GM.run=false;burst(90);victory();
   setTimeout(()=>{gMsg(`<h2>¡Lo conseguimos! 🎉</h2><p>Juntaste los <b>${GOAL}</b> 💄👗<br>Gracias por ayudarme, bonita 💛</p><button class="ybtn" id="gnext">Continuar ▶</button>`);
   $('#gnext').addEventListener('pointerdown',e=>{e.stopPropagation();startDeliv()})},700)}
 /* ============ escena 7: juego de los techos (plataformas) ============ */
@@ -758,7 +777,7 @@ function rDraw(){const W=GW,H=GH,c=gx,cam=RF.cam;
   const pr=Math.max(0,Math.min(1,RF.px/RF.goal.x));c.fillStyle='rgba(255,255,255,.25)';c.fillRect(W*.2,H*.075,W*.6,H*.008);c.fillStyle='#ffd34d';c.fillRect(W*.2,H*.075,W*.6*pr,H*.008)}
 function rLose(){RF.run=false;setTimeout(()=>{gMsg(`<h2>¡Uy! 😅</h2><p>Los techos están resbalosos…<br>¡Intentémoslo otra vez!</p><button class="ybtn" id="rretry">Reintentar</button>`);
   $('#rretry').addEventListener('pointerdown',e=>{e.stopPropagation();rCountdown()})},500)}
-function rWin(){RF.run=false;burst(70);if(ac&&!muted){const t=ac.currentTime;[523,659,784,1046].forEach((f,i)=>bell(f,t+i*.1,1,.13))}
+function rWin(){RF.run=false;burst(70);victory();
   setTimeout(()=>{gMsg(`<h2>¡Llegamos! 🎉</h2><p>Juntaste <b>${RF.got}</b> globitos 🎁<br>Pero alguien nos está esperando en el puente… 😈</p><button class="ybtn" id="rnext">Continuar ▶</button>`);
   $('#rnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);$('#gmsg').classList.add('hide');const f=$('#flash');f.style.transition='opacity .4s';f.style.opacity=1;setTimeout(()=>{startBoss();f.style.opacity=0},450)})},700)}
 /* ============ escena 8: el puente y el villano (pelea épica) ============ */
@@ -943,7 +962,7 @@ function bDraw(R){const W=GW,H=GH,c=gx,X=u=>R.dx+u*R.dw,Y=v=>R.dy+v*R.dh,k=H/800
   c.restore()}
 function bLose(){BS.run=false;bCtl(false);setTimeout(()=>{gMsg(`<h2>¡Uy! 😅</h2><p>El gruñón nos ganó esta vez…<br>¡Otra vez, que sí podemos!</p><button class="ybtn" id="bretry">Reintentar</button>`);
   $('#bretry').addEventListener('pointerdown',e=>{e.stopPropagation();bCountdown()})},700)}
-function bWin(){burst(90);if(ac&&!muted){const t=ac.currentTime;[523,659,784,1046,1318].forEach((f,i)=>bell(f,t+i*.1,1,.14))}
+function bWin(){burst(90);victory();
   setTimeout(()=>{gMsg(`<h2>¡Te encontré! 💛</h2><p>El Ladrón de la Navidad se fue al agua 💦<br>y tu regalo está a salvo.</p><button class="ybtn" id="bnext">Continuar ▶</button>`);
   $('#bnext').addEventListener('pointerdown',e=>{e.stopPropagation();clickSound(true);startHug()})},1200)}
 /* ============ escena 9: el abrazo ============ */
