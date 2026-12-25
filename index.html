@@ -606,10 +606,12 @@ async function startDeliv(){musicTo('carol');
 /* ============ confesión ============ */
 const CONF={};
 function loadConf(){if(CONF.ok)return;CONF.ok=true;
-  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3']){const im=new Image();im.src=`personaje/${n}.webp`;$('#confwho').appendChild(im);CONF[n]=im}
+  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3',...['timido','apenado','picaro'].flatMap(k=>[0,1,2,3,4,5].map(i=>k+'_'+i))]){const im=new Image();im.src=`personaje/${n}.webp`;$('#confwho').appendChild(im);CONF[n]=im}
   CONF.cur='front_hat_scarf';CONF[CONF.cur].classList.add('on')}
 function confFrame(){if(!CONF.ok)return;
-  const k=S.talking?'gest_'+[0,1,2,3,1,0][md(Math.floor(T*3.2),6)]:'front_hat_scarf';
+  // un gesto por frase: tímido, apenado y pícaro (se repite mientras esté en esa frase)
+  const G=[['timido',[0,1,2,1,3,4,5,1]],['apenado',[0,1,0,1,2,2,3,4,5,5]],['picaro',[0,1,0,1,2,3,3,4,5,5]]][Math.min(2,page)];
+  const k=G[0]+'_'+G[1][md(Math.floor(T*2.6),G[1].length)];
   if(k!==CONF.cur){CONF[CONF.cur].classList.remove('on');CONF[k].classList.add('on');CONF.cur=k}
   const br=Math.sin(T*2.4);$('#confwho').style.transform=`translateX(-50%) translateY(${S.talking?-Math.abs(Math.sin(T*9))*3:0}px) scale(${1-br*.006},${1+br*.012})`}
 async function startConf(){
