@@ -164,6 +164,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #bctl.show{display:flex}#bctl>div{display:flex;gap:10px;pointer-events:auto}
 #bctl button{width:64px;height:64px;border-radius:50%;border:4px solid #2b2233;background:rgba(255,255,255,.82);font:800 28px "Baloo 2",sans-serif;color:#2b2233;box-shadow:0 5px 0 #2b2233;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
 #bctl button.on{transform:translateY(4px);box-shadow:0 1px 0 #2b2233;background:#f4c95d}
+#bctl .br{display:grid;grid-template-columns:auto auto;gap:6px 14px;justify-items:center}#bctl .br button[data-k=a]{grid-column:1/3;margin-bottom:-4px}
 #bctl button[data-k=a]{width:78px;height:78px;background:rgba(244,201,93,.92);font-size:34px}
 #gcount{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:800 110px "Baloo 2",sans-serif;color:#fff;text-shadow:0 6px 0 #2b2233;pointer-events:none}
 </style></head><body>
@@ -299,24 +300,21 @@ function syn(f,t,d,L,out){const g=ac.createGain(),fl=ac.createBiquadFilter();fl.
   fl.connect(g);g.connect(out)}
 const RP=(x,n)=>Array(n).fill(x).join(' ');
 const TRK={
-  // carrera: rápido, bajo pulsante en semicorcheas
-  race:{bpm:150,drum:['kh','h','h','h','ksh','h','h','h','kh','h','kh','h','ksh','h','h','j'],layers:[
-    {w:'sawtooth',v:.07,lp:900,len:.7,max:1,n:[RP('E2 E3',8),RP('C2 C3',8),RP('D2 D3',8),RP('B1 B2',8)].join(' ')},
-    {w:'square',v:.04,lp:3200,max:4,n:'B4 - - - E5 - - - G5 - F#5 - E5 - D5 - C5 - - - E5 - - - G5 - - - A5 - G5 - D5 - - - F#5 - - - A5 - - - B5 - A5 - B4 - D#5 - F#5 - B5 - A5 - F#5 - D#5 - B4 -'},
-    {w:'triangle',v:.03,max:1,len:.5,n:[RP('E4 G4 B4 G4',4),RP('E4 G4 C5 G4',4),RP('D4 F#4 A4 F#4',4),RP('D#4 F#4 B4 F#4',4)].join(' ')}]},
-  // tejados: épico estilo intro de anime (original), Dm–Bb–F–C
-  epic:{bpm:132,drum:['k','','','','s','','k','','k','','','','s','','t','t'],layers:[
-    {w:'sawtooth',v:.026,lp:2400,max:1,len:.5,n:[RP('D4 F4 A4 F4',4),RP('A#3 D4 F4 D4',4),RP('A3 C4 F4 C4',4),RP('G3 C4 E4 C4',4)].join(' ')},
-    {w:'sawtooth',v:.055,lp:1500,det:1,a:.04,max:8,n:'D5 - - - - - - - A4 - - - D5 - E5 - F5 - - - - - - - E5 - D5 - C5 - - - C5 - - - - - - - A4 - - - C5 - D5 - E5 - - - - - - - G5 - - - E5 - - -'},
-    {w:'triangle',v:.03,det:1,a:.25,max:16,n:['D4',RP('-',15),'A#3',RP('-',15),'A3',RP('-',15),'G3',RP('-',15)].join(' ')},
-    {w:'triangle',v:.025,det:1,a:.25,max:16,n:['A4',RP('-',15),'F4',RP('-',15),'F4',RP('-',15),'E4',RP('-',15)].join(' ')},
-    {w:'sawtooth',v:.08,lp:500,max:2,len:.8,n:['D2 - - - D2 - D2 - D2 - - - D2 - D3 -','A#1 - - - A#1 - A#1 - A#1 - - - A#1 - A#2 -','F2 - - - F2 - F2 - F2 - - - F2 - F3 -','C2 - - - C2 - C2 - C2 - - - C2 - C3 -'].join(' ')}]},
-  // pelea: tenso, ostinato grave, disonancia de semitono y latido
-  tense:{bpm:104,drum:['k','','','k','','','','','s','','','','','','t','h'],layers:[
-    {w:'sawtooth',v:.065,lp:750,max:1,len:.55,n:[RP('A2 A2 A2 A2 A#2 A2 A2 A2',2),RP('A2 A2 A2 A2 A#2 A2 C3 A2',2),RP('G#2 G#2 G#2 G#2 A2 G#2 G#2 G#2',2),RP('G#2 G#2 B2 G#2 A2 G#2 E2 G#2',2)].join(' ')},
-    {w:'triangle',v:.022,det:1,a:.4,max:16,n:['E5',RP('-',15),'F5',RP('-',15),'E5',RP('-',15),'D#5',RP('-',15)].join(' ')},
-    {w:'square',v:.03,lp:1800,max:4,n:[RP('-',16),'- - - - - - - - C5 - B4 - A4 - - -',RP('-',16),'- - - - - - - - B4 - C5 - D5 - E5 -'].join(' ')},
-    {w:'sine',v:.06,a:.5,max:16,n:['A1',RP('-',15),'A1',RP('-',15),'G#1',RP('-',15),'E1',RP('-',15)].join(' ')}]}};
+  // carrera: alegre y saltarina, con cascabeles
+  race:{bpm:160,drum:['kj','','hj','','sj','','hj','','kj','','hj','k','sj','','hj','j'],layers:[
+    {w:'square',v:.045,lp:3500,max:4,n:'E5 - G5 - C6 - G5 - A5 G5 E5 - C5 - D5 - F5 - A5 - C6 - A5 - G5 F5 D5 - F5 - E5 - D5 - G5 - B5 - G5 - A5 B5 C6 - B5 - A5 - G5 - E5 - C5 - E5 - G5 - - - C6 - - -'},
+    {w:'triangle',v:.13,max:2,len:.6,n:'C3 - G3 - C3 - G3 - C3 - G3 - E3 - G3 - F2 - C3 - F2 - C3 - F2 - C3 - A2 - C3 - G2 - D3 - G2 - D3 - G2 - D3 - B2 - D3 - C3 - G3 - E3 - G3 - C3 - G2 - C3 - - -'},
+    {w:'triangle',v:.025,max:1,len:.4,n:[RP('C5 E5 G5 E5',4),RP('C5 F5 A5 F5',4),RP('B4 D5 G5 D5',4),RP('C5 E5 G5 E5',4)].join(' ')}]},
+  // techos: aventura heroica y alegre
+  epic:{bpm:140,drum:['k','','h','','s','','h','k','k','','h','','s','','s','s'],layers:[
+    {w:'sawtooth',v:.05,lp:2200,det:1,a:.02,max:6,n:'D5 - - B4 D5 - G5 - - - F#5 - G5 - A5 - B5 - - - G5 - E5 - G5 - - - - - - - A5 - - F#5 A5 - D6 - - - C6 - B5 - A5 - G5 - - - - - B5 - D6 - - - - - - -'},
+    {w:'triangle',v:.03,max:1,len:.45,n:[RP('G4 B4 D5 B4',4),RP('G4 C5 E5 C5',4),RP('F#4 A4 D5 A4',4),RP('G4 B4 D5 B4',4)].join(' ')},
+    {w:'triangle',v:.12,max:2,len:.7,n:[RP('G2 - D3 -',4),RP('C3 - G3 -',4),RP('D3 - A3 -',4),'G2 - D3 - G2 - D3 - G2 - B2 - D3 - D2 -'].join(' ')}]},
+  // pelea: marcha de villano chistosa, en menor pero saltarina
+  tense:{bpm:150,drum:['k','','h','','s','','h','','k','','k','','s','','s','h'],layers:[
+    {w:'square',v:.045,lp:2600,max:2,len:.55,n:'A4 - C5 - E5 - C5 - A4 - B4 C5 B4 - G#4 - A4 - D5 - F5 - D5 - A4 - - - - - - - G#4 - B4 - E5 - D5 - C5 - B4 - A4 - G#4 - A4 - E5 - A5 - - - E5 - - - A4 - - -'},
+    {w:'triangle',v:.14,max:2,len:.55,n:'A2 - E3 - A2 - E3 - A2 - E3 - A2 - E3 - D3 - A3 - D3 - A3 - D3 - A3 - D3 - A3 - E2 - B2 - E2 - B2 - E2 - B2 - E2 - B2 - A2 - E3 - A2 - E3 - E2 - G#2 - A2 - - -'},
+    {w:'sawtooth',v:.02,lp:1400,max:1,len:.35,n:[RP('- A4 - C5',4),RP('- A4 - D5',4),RP('- G#4 - B4',4),RP('- A4 - C5',4)].join(' ')}]}};
 function musicTo(name){MUSWANT=name;if(MUS&&MUS.name===name)return;
   if(MUS){const o=MUS;o.dead=true;clearTimeout(o.timer);if(ac){o.g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>o.g.disconnect(),900)}}MUS=null;
   if(!name||!ac)return;const g=ac.createGain();g.gain.value=1;g.connect(master);const me={name,g,t:ac.currentTime+.15,i:0};MUS=me;
@@ -804,7 +802,7 @@ function startBoss(){musicTo('tense');scene=8;busy=false;loadBoss();resetBoss();
   gMsg(`<h2>😈 ¡El Ladrón de la Navidad!</h2><p>No nos deja pasar… ¡hay que vencerlo!</p><p>◀ ▶ moverte &nbsp; ⬆️ saltar<br>⚔️ <b>espada</b> (de cerca) &nbsp; ❄️ <b>bolas de nieve</b> (de lejos)</p><p><small>Cuidado con sus golpes y su pisotón: ¡salta! Él es más duro que tú 💪</small></p><button class="ybtn" id="bplay">¡A pelear!</button>`);
   $('#bplay').addEventListener('pointerdown',e=>{e.stopPropagation();bCountdown()})}
 function bCtl(on){let el=$('#bctl');if(!el){el=document.createElement('div');el.id='bctl';
-    el.innerHTML='<div class="bl"><button data-k="l">◀</button><button data-k="r">▶</button></div><div class="br"><button data-k="s">❄️</button><button data-k="a">⚔️</button><button data-k="j">⬆️</button></div>';
+    el.innerHTML='<div class="bl"><button data-k="l">◀</button><button data-k="r">▶</button></div><div class="br"><button data-k="a">⚔️</button><button data-k="s">❄️</button><button data-k="j">⬆️</button></div>';
     $('#game').appendChild(el);
     el.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
       const dn=e=>{e.preventDefault();e.stopPropagation();audio();b.classList.add('on');if(k==='l')BS.mvL=1;if(k==='r')BS.mvR=1;if(k==='j')bJump(true);if(k==='a')bSlash();if(k==='s')bThrow()};
