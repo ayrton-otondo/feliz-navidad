@@ -602,7 +602,7 @@ async function startDeliv(){musicTo('carol');
 /* ============ confesión ============ */
 const CONF={};
 function loadConf(){if(CONF.ok)return;CONF.ok=true;
-  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3',...['timido','apenado','picaro'].flatMap(k=>[0,1,2,3,4,5].map(i=>k+'_'+i))]){const im=new Image();im.src=`personaje/${n}.webp`;$('#confwho').appendChild(im);CONF[n]=im}
+  for(const n of ['front_hat_scarf','gest_0','gest_1','gest_2','gest_3',...['timido','apenado','picaro'].flatMap(k=>[0,1,2,3,4,5].map(i=>k+'_'+i))]){const im=new Image();im.src=`personaje/${n}.webp`+(/_\d$/.test(n)&&!n.startsWith('gest')?'?v=3':'');$('#confwho').appendChild(im);CONF[n]=im}
   CONF.cur='front_hat_scarf';CONF[CONF.cur].classList.add('on')}
 function confFrame(){if(!CONF.ok)return;
   // un gesto por frase: tímido, apenado y pícaro (se repite mientras esté en esa frase)
