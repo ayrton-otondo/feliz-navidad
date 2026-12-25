@@ -111,6 +111,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #rv-end{position:absolute;bottom:7%;left:0;right:0;text-align:center;color:#fff;opacity:0;transform:translateY(24px);transition:all .9s cubic-bezier(.2,1.3,.4,1);z-index:9}
 #reveal.end #rv-end{opacity:1;transform:none}
 #rv-end h2{font:800 30px "Baloo 2",sans-serif;margin:0 0 12px;text-shadow:0 3px 0 #0009}
+#rv-end .rv-msg{font:700 19px "Baloo 2",sans-serif;color:#fff3d6;margin:-6px 0 14px;text-shadow:0 2px 0 #0009}
 #loader{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1028;color:#fff;font-weight:800;font-size:20px;text-align:center}
 #loader.show{display:flex}#loader .tree{font-size:64px;animation:lbob 1s ease-in-out infinite alternate}@keyframes lbob{to{transform:translateY(-10px) scale(1.06)}}
 #loader .bar{width:62%;height:12px;border-radius:8px;background:#26305a;overflow:hidden}#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c25a,#d9483b);transition:width .2s}
@@ -283,7 +284,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <div id="rv-anim" class="rv-p"><img id="rv-af" data-src="escena/regalo/anim_0.webp" alt=""><div id="rv-seam"></div></div>
     <canvas id="rv-cv"></canvas><div id="rv-box"></div>
     <div id="rv-hint">Toca el regalo 👆<div id="rv-tap"><i></i><i></i><i></i></div></div>
-    <div id="rv-end"><h2>¡Feliz Navidad, bonita! 🎄💛</h2><button class="ybtn" id="rv-again">Ver otra vez ↺</button></div>
+    <div id="rv-end"><h2>¡Feliz Navidad, muñeca! 🎄💛</h2><p class="rv-msg">Espero te haya gustado 🙂</p><button class="ybtn" id="rv-again">Ver otra vez ↺</button></div>
     <div id="rv-flash"></div></div>
   <div id="loader"><div class="tree">🎄</div><div id="ltxt">Cargando la magia…</div><div class="bar"><i id="lbar"></i></div></div>
   <div id="start" class="wait"><img class="cv-bg" src="escena/portada/fondo.webp" alt=""><div class="cv-snow"></div>
