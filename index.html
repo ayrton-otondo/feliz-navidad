@@ -734,8 +734,8 @@ function gPlayer(G){const {W,H,by,LW}=G,c=gx,x=G.cxm+GM.px*LW;
   else if(GM.jt>=0)im=J.jump[Math.min(5,Math.floor(GM.jt/JT*6))];
   else if(Math.abs(d)>.12)im=J.lane[d>0?3:1];
   else im=J.run[GM.run?Math.floor(GM.dist*.95)%8:0];
-  const S=H*.27/420*600,y=by-jh*H*.15;
-  c.fillStyle='#0005';c.beginPath();c.ellipse(x,by,W*.085*(1-jh*.4),H*.011,0,0,7);c.fill();
+  const S=H*.215/420*600,y=by-jh*H*.13;
+  c.fillStyle='#0005';c.beginPath();c.ellipse(x,by,W*.068*(1-jh*.4),H*.009,0,0,7);c.fill();
   if(GM.inv>0&&GM.hitT<=0&&Math.floor(T*14)%2)return;
   if(im&&im.complete)c.drawImage(im,x-S/2,y-S*585/600,S,S)}
 function gLose(){GM.run=false;setTimeout(()=>{gMsg(`<h2>¡Uy! 😅</h2><p>Llevabas <b>${GM.got}</b> de ${GOAL}.<br>¡No pasa nada, intentémoslo otra vez!</p><button class="ybtn" id="gretry">Reintentar</button>`);
