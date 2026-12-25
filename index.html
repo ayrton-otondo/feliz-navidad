@@ -893,7 +893,7 @@ function bHurt(dmg,dir){if(BS.inv>0||BS.phase!=='fight')return;BS.hp=Math.max(0,
 function bVHit(dmg,dir){BS.vhp=Math.max(0,BS.vhp-dmg);BS.vHitAt=T;BS.vkb=dir*.12;BS.hits++;if(!BS.raged&&BS.vhp<VHP*.5&&BS.vhp>0){BS.raged=1;BS.vst='rage';BS.vt=0;BS.shake=.4;if(ac&&!muted){tone(70,ac.currentTime,.6,'sawtooth',.14);tone(55,ac.currentTime+.1,.6,'square',.1)}}bNum(BS.vu,bGround(BS.vu)-VF,'-'+dmg,'#ffe58a');
   if(BS.vst==='walk'||BS.vst==='rest'||BS.vst==='back'){BS.vst='stun';BS.vt=0}BS.streak=(T-(BS.lastHitT||-9)<1.2?(BS.streak||0)+1:1);BS.lastHitT=T;
   if(ac&&!muted){const t=ac.currentTime;tone(240,t,.12,'square',.09);tone(90,t+.03,.25,'sawtooth',.08)}
-  if(BS.vhp<=0){BS.phase='ko';BS.ft=0;BS.run=false;bCtl(false);BS.shake=.5;burst(40);if(ac&&!muted){const t=ac.currentTime;[784,659,523,392].forEach((f,i)=>tone(f,t+i*.12,.25,'square',.08))}}}
+  if(BS.vhp<=0){BS.phase='ko';BS.ft=0;BS.run=false;BS.atkT=0;BS.thT=0;BS.mvL=BS.mvR=0;bCtl(false);BS.shake=.5;burst(40);if(ac&&!muted){const t=ac.currentTime;[784,659,523,392].forEach((f,i)=>tone(f,t+i*.12,.25,'square',.08))}}}
 function bossFrame(dt){if(!gx||!BS.bg)return;gSize();if(BS.buf>0){BS.buf-=dt;if(BS.ground&&BS.run&&BS.phase==='fight'){BS.buf=0;bJump(true)}}let R=bRect();const asp=R.dh/R.dw;
   if(BS.shake>0)BS.shake-=dt;
   const gv0=bGround(BS.pu);
@@ -1026,7 +1026,7 @@ function bDraw(R){const W=GW,H=GH,c=gx,X=u=>R.dx+u*R.dw,Y=v=>R.dy+v*R.dh,k=H/800
     else im=P.combo[0];
     c.save();c.translate(px,0);if(BS.face<0)c.scale(-1,1);
     if(im&&im.complete)c.drawImage(im,-pw/2,py-ph*380/410,pw,ph);
-    if(BS.atkT>0&&BS.atkT<BS.atkDur*.6){c.save();c.strokeStyle='rgba(255,245,200,.75)';c.lineWidth=6*k;c.lineCap='round';c.beginPath();c.arc(S*.15,py-S*.5,S*.62,-1.3,1.1);c.stroke();c.restore()}
+    if(BS.phase==='fight'&&BS.atkT>0&&BS.atkT<BS.atkDur*.6){c.save();c.strokeStyle='rgba(255,245,200,.75)';c.lineWidth=6*k;c.lineCap='round';c.beginPath();c.arc(S*.15,py-S*.5,S*.62,-1.3,1.1);c.stroke();c.restore()}
     c.restore()}
   if(BS.phase==='fight')bBar(c,px,py-S*1.08-10*k,84*k,10*k,BS.hp/PHP,BS.hp<35?'#ff5a5a':'#5bd26b','');
   for(const n of BS.nums){c.save();c.globalAlpha=1-n.t/.9;c.font=`800 ${26*k}px "Baloo 2"`;c.textAlign='center';c.fillStyle=n.col;c.strokeStyle='#2b2233';c.lineWidth=5*k;const y=Y(n.v)-n.t*60*k;c.strokeText(n.txt,X(n.u),y);c.fillText(n.txt,X(n.u),y);c.restore()}
